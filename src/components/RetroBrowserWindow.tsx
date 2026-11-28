@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, ArrowRight, RotateCw, Star, Lock } from 'lucide-react';
+import { ArrowLeft, ArrowRight, RotateCw, Star, Lock, Volume2, VolumeX } from 'lucide-react';
 
 interface RetroBrowserWindowProps {
   children: React.ReactNode;
@@ -8,6 +8,8 @@ interface RetroBrowserWindowProps {
   onBack?: () => void;
   onForward?: () => void;
   onRefresh?: () => void;
+  isMuted?: boolean;
+  onToggleMute?: () => void;
 }
 
 export const RetroBrowserWindow: React.FC<RetroBrowserWindowProps> = ({
@@ -17,6 +19,8 @@ export const RetroBrowserWindow: React.FC<RetroBrowserWindowProps> = ({
   onBack,
   onForward,
   onRefresh,
+  isMuted = false,
+  onToggleMute,
 }) => {
   const [isBookmarked, setIsBookmarked] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
@@ -135,6 +139,27 @@ export const RetroBrowserWindow: React.FC<RetroBrowserWindowProps> = ({
               />
             </button>
           </div>
+
+          {/* Sound Mute Toggle Button */}
+          <button
+            type="button"
+            onClick={onToggleMute}
+            aria-pressed={isMuted}
+            aria-label={isMuted ? 'Unmute pond sounds' : 'Mute pond sounds'}
+            title={isMuted ? 'Unmute sounds' : 'Mute sounds'}
+            className={`h-8 px-2.5 sm:px-3 rounded-full border-2 border-[#473226] flex items-center gap-1.5 text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#473226] ${
+              isMuted
+                ? 'bg-[#EBDDC0] text-[#705545] hover:bg-[#E2D0AD]'
+                : 'bg-[#F6EEDC] text-[#473226] hover:bg-[#EFE9F4]'
+            }`}
+          >
+            {isMuted ? (
+              <VolumeX className="w-4 h-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <Volume2 className="w-4 h-4 shrink-0 text-[#6E885D]" aria-hidden="true" />
+            )}
+            <span className="hidden sm:inline">{isMuted ? 'Muted' : 'Sound'}</span>
+          </button>
         </div>
 
         {/* Browser Viewport Canvas */}

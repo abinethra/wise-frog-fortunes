@@ -1,6 +1,9 @@
 import React from 'react';
 import { VineCorner, VineDivider, TabMotifIcon } from './OrnamentSvgs';
-import { VendingMachineIllustration } from './VendingMachineIllustration';
+import {
+  VendingMachineIllustration,
+  type DispensePhase,
+} from './VendingMachineIllustration';
 import { CapsuleIcon } from './CapsuleIcon';
 import type { CapsuleItem, JournalCategory } from '../data/frogCapsules';
 
@@ -63,7 +66,7 @@ interface JournalSpreadProps {
   onSelectTab: (tab: JournalCategory) => void;
   currentResult: CapsuleItem | null;
   drawNumber: number;
-  isDispensing: boolean;
+  dispensePhase: DispensePhase;
   onDispense: () => void;
 }
 
@@ -72,10 +75,20 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
   onSelectTab,
   currentResult,
   drawNumber,
-  isDispensing,
+  dispensePhase,
   onDispense,
 }) => {
   const currentTab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
+  const isBusyBeforeUnfold =
+    dispensePhase === 'wiggling' ||
+    dispensePhase === 'dropping' ||
+    dispensePhase === 'opening';
+
+  const getPhaseTitle = () => {
+    if (dispensePhase === 'wiggling') return 'Wiggling Capsules...';
+    if (dispensePhase === 'dropping') return 'Dropping into Tray...';
+    return 'Opening Capsule...';
+  };
 
   return (
     <section
@@ -167,7 +180,8 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             <div className="relative z-10 flex-1 flex items-center justify-center py-2">
               <VendingMachineIllustration
                 activeCategory={activeTab}
-                isDispensing={isDispensing}
+                dispensePhase={dispensePhase}
+                hasDispensedOnce={drawNumber > 0}
                 onDispense={onDispense}
               />
             </div>
@@ -255,7 +269,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
                 </div>
 
                 {/* Result Content Area */}
-                {isDispensing ? (
+                {isBusyBeforeUnfold ? (
                   <div className="my-auto py-6 px-3 text-center transition-opacity duration-150">
                     <div
                       className={`w-14 h-14 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] flex items-center justify-center`}
@@ -263,22 +277,54 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
                       <TabMotifIcon kind={activeTab} className="w-7 h-7" />
                     </div>
                     <p className="font-display text-xl text-[#473226] text-balance">
-                      Opening Capsule...
+                      {getPhaseTitle()}
                     </p>
                     <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
-                      Unfolding a fresh {currentTab.slipHeading.toLowerCase()} from the chute.
+                      Preparing a fresh {currentTab.slipHeading.toLowerCase()} for your journal.
                     </p>
                   </div>
                 ) : currentResult ? (
                   <div
-                    key={currentResult.id}
-                    className="my-auto py-5 px-2 sm:px-3 text-center"
+                    key={`${currentResult.id}-${drawNumber}`}
+                    className="my-auto py-5 px-2 sm:px-3 text-center animate-note-unfold"
                   >
-                    <div
-                      className={`w-14 h-14 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] shadow-[2px_2px_0px_rgba(71,50,38,0.14)] flex items-center justify-center`}
-                    >
-                      <CapsuleIcon name={currentResult.icon} className="w-7 h-7 text-[#473226]" />
+                    <div className="relative w-14 h-14 mx-auto mb-3">
+                      {/* Soft twinkling sparkles beside result emblem */}
+                      <svg
+                        viewBox="0 0 18 18"
+                        fill="none"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -top-1.5 -left-5 w-4 h-4 animate-sparkle-twinkle"
+                      >
+                        <path
+                          d="M9 1 L10.7 7.3 L17 9 L10.7 10.7 L9 17 L7.3 10.7 L1 9 L7.3 7.3 Z"
+                          fill="#F3C7D0"
+                          stroke="#473226"
+                          strokeWidth="1.2"
+                        />
+                      </svg>
+                      <svg
+                        viewBox="0 0 16 16"
+                        fill="none"
+                        aria-hidden="true"
+                        className="pointer-events-none absolute -bottom-1 -right-5 w-3.5 h-3.5 animate-sparkle-twinkle"
+                        style={{ animationDelay: '0.9s' }}
+                      >
+                        <path
+                          d="M8 1 L9.5 6.5 L15 8 L9.5 9.5 L8 15 L6.5 9.5 L1 8 L6.5 6.5 Z"
+                          fill="#C6D7B7"
+                          stroke="#473226"
+                          strokeWidth="1.2"
+                        />
+                      </svg>
+
+                      <div
+                        className={`w-14 h-14 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] shadow-[2px_2px_0px_rgba(71,50,38,0.14)] flex items-center justify-center`}
+                      >
+                        <CapsuleIcon name={currentResult.icon} className="w-7 h-7 text-[#473226]" />
+                      </div>
                     </div>
+
                     <h3 className="font-display text-xl sm:text-2xl text-[#473226] text-balance">
                       {currentResult.title}
                     </h3>

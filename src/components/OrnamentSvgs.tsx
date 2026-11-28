@@ -145,7 +145,7 @@ export const VineDivider: React.FC<{ className?: string }> = ({ className = '' }
 );
 
 export const TabMotifIcon: React.FC<{
-  kind: 'fortunes' | 'quests' | 'compliments';
+  kind: 'fortunes' | 'quests' | 'compliments' | 'collection';
   className?: string;
 }> = ({ kind, className = 'w-4 h-4' }) => {
   if (kind === 'fortunes') {
@@ -171,6 +171,19 @@ export const TabMotifIcon: React.FC<{
           fill="#B84759"
           stroke="#473226"
           strokeWidth="1.2"
+          strokeLinejoin="round"
+        />
+      </svg>
+    );
+  }
+  if (kind === 'collection') {
+    return (
+      <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" className={className}>
+        <path
+          d="M10 2.6 L12.2 7.2 L17.2 7.9 L13.6 11.4 L14.5 16.4 L10 14 L5.5 16.4 L6.4 11.4 L2.8 7.9 L7.8 7.2 Z"
+          fill="#F6EEDC"
+          stroke="#473226"
+          strokeWidth="1.4"
           strokeLinejoin="round"
         />
       </svg>

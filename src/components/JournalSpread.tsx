@@ -1,16 +1,20 @@
 import React from 'react';
+import { BookmarkPlus, Check } from 'lucide-react';
 import { VineCorner, VineDivider, TabMotifIcon } from './OrnamentSvgs';
 import {
   VendingMachineIllustration,
   type DispensePhase,
+  type JournalTab,
 } from './VendingMachineIllustration';
 import { CapsuleIcon } from './CapsuleIcon';
+import { CollectionBoard } from './CollectionBoard';
 import type { CapsuleItem, JournalCategory } from '../data/frogCapsules';
+import type { SavedSticker } from '../utils/journalStorage';
 
-export type { JournalCategory };
+export type { JournalCategory, JournalTab };
 
 interface TabConfig {
-  id: JournalCategory;
+  id: JournalTab;
   label: string;
   pageTitle: string;
   slipHeading: string;
@@ -59,15 +63,33 @@ const TABS: TabConfig[] = [
     accentStrip: 'gingham-pink',
     emblemBg: 'bg-[#FBECEF]',
   },
+  {
+    id: 'collection',
+    label: 'Collection',
+    pageTitle: 'Sticker Collection',
+    slipHeading: 'Saved Stickers',
+    slipPrompt: '',
+    footerPrompt: '',
+    tabBg: 'bg-[#EBDDC0]',
+    tabInactiveBg: 'bg-[#F2E8D4] hover:bg-[#EDE0C6]',
+    accentStrip: 'gingham-sage',
+    emblemBg: 'bg-[#EFE9F4]',
+  },
 ];
 
 interface JournalSpreadProps {
-  activeTab: JournalCategory;
-  onSelectTab: (tab: JournalCategory) => void;
+  activeTab: JournalTab;
+  onSelectTab: (tab: JournalTab) => void;
   currentResult: CapsuleItem | null;
   drawNumber: number;
   dispensePhase: DispensePhase;
   onDispense: () => void;
+  savedStickers: SavedSticker[];
+  storageAvailable: boolean;
+  isCurrentSaved: boolean;
+  onSaveToJournal: () => void;
+  onDeleteSticker: (id: string) => void;
+  onToggleQuestComplete: (id: string) => void;
 }
 
 export const JournalSpread: React.FC<JournalSpreadProps> = ({
@@ -77,8 +99,15 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
   drawNumber,
   dispensePhase,
   onDispense,
+  savedStickers,
+  storageAvailable,
+  isCurrentSaved,
+  onSaveToJournal,
+  onDeleteSticker,
+  onToggleQuestComplete,
 }) => {
   const currentTab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
+  const isCollectionTab = activeTab === 'collection';
   const isBusyBeforeUnfold =
     dispensePhase === 'wiggling' ||
     dispensePhase === 'dropping' ||
@@ -95,10 +124,10 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
       aria-label="Wise Frog Open Journal"
       className="relative w-full max-w-[1040px] mx-auto pt-10 pb-2 px-2 sm:px-4"
     >
-      {/* 3 Bookmark Tabs protruding from the top edge of the open journal */}
+      {/* 4 Bookmark Tabs protruding from the top edge of the open journal */}
       <nav
         aria-label="Journal Categories"
-        className="relative z-20 flex items-end gap-2 sm:gap-3 pl-4 sm:pl-10 pr-4 -mb-[2px]"
+        className="relative z-20 flex flex-wrap sm:flex-nowrap items-end gap-1.5 sm:gap-2.5 pl-3 sm:pl-8 pr-3 -mb-[2px]"
       >
         {TABS.map((tab) => {
           const isActive = tab.id === activeTab;
@@ -108,14 +137,19 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
               type="button"
               onClick={() => onSelectTab(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`group relative flex items-center gap-2 px-4 sm:px-6 min-h-[44px] border-2 border-b-0 border-[#473226] rounded-t-xl font-display text-base sm:text-lg tracking-wide transition-transform duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
+              className={`group relative flex items-center gap-1.5 sm:gap-2 px-3 sm:px-5 min-h-[44px] border-2 border-b-0 border-[#473226] rounded-t-xl font-display text-sm sm:text-base md:text-lg tracking-wide transition-transform duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
                 isActive
                   ? `${tab.tabBg} text-[#473226] pt-2.5 pb-3 translate-y-0 shadow-[0_-2px_0_rgba(71,50,38,0.08)] z-30`
                   : `${tab.tabInactiveBg} text-[#5C4030] pt-2 pb-2 translate-y-1 opacity-90 hover:translate-y-0.5 z-10`
               }`}
             >
               <TabMotifIcon kind={tab.id} className="w-4 h-4 shrink-0" />
-              <span>{tab.label}</span>
+              <span>
+                {tab.label}
+                {tab.id === 'collection' && savedStickers.length > 0
+                  ? ` (${savedStickers.length})`
+                  : ''}
+              </span>
               {isActive && (
                 <span
                   aria-hidden="true"
@@ -179,9 +213,10 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             {/* Left Page Body: Vending Machine + Wise Frog Illustration */}
             <div className="relative z-10 flex-1 flex items-center justify-center py-2">
               <VendingMachineIllustration
-                activeCategory={activeTab}
+                activeTab={activeTab}
                 dispensePhase={dispensePhase}
                 hasDispensedOnce={drawNumber > 0}
+                savedCount={savedStickers.length}
                 onDispense={onDispense}
               />
             </div>
@@ -205,7 +240,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             ))}
           </div>
 
-          {/* ================= RIGHT PAGE: RESULTS AREA ================= */}
+          {/* ================= RIGHT PAGE: RESULTS OR COLLECTION ================= */}
           <div className="relative paper-texture p-6 sm:p-8 lg:pl-10 flex flex-col justify-between min-h-[540px]">
             {/* Spine shadow on inner left edge (desktop) */}
             <div
@@ -226,7 +261,9 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             {/* Right Page Header */}
             <header className="relative z-10 text-center pt-1 pb-2">
               <p className="text-xs tracking-widest uppercase text-[#705545]">
-                Chapter II &middot; {currentTab.label}
+                {isCollectionTab
+                  ? 'Scrapbook \u00b7 Saved Stickers'
+                  : `Chapter II \u00b7 ${currentTab.label}`}
               </p>
               <h2 className="font-display text-2xl sm:text-3xl text-[#473226] mt-0.5 text-balance">
                 {currentTab.pageTitle}
@@ -234,144 +271,181 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
               <VineDivider className="mt-1.5" />
             </header>
 
-            {/* Right Page Body: Framed Result Display Zone */}
-            <div
-              className="relative z-10 flex-1 flex flex-col justify-center gap-5 py-3"
-              aria-live="polite"
-            >
-              {/* Primary Result Slip Frame */}
-              <div className="relative bg-[#FCF8EE] hand-drawn-card p-5 sm:p-7 min-h-[260px] flex flex-col justify-between">
-                {/* Tiny inner vine corners on result slip */}
-                <VineCorner
-                  position="top-left"
-                  className="absolute top-1 left-1 w-9 h-9 opacity-75"
+            {/* Right Page Body */}
+            {isCollectionTab ? (
+              <div className="relative z-10 flex-1 flex flex-col">
+                <CollectionBoard
+                  stickers={savedStickers}
+                  storageAvailable={storageAvailable}
+                  onDeleteSticker={onDeleteSticker}
+                  onToggleQuestComplete={onToggleQuestComplete}
                 />
-                <VineCorner
-                  position="top-right"
-                  className="absolute top-1 right-1 w-9 h-9 opacity-75"
-                />
-                <VineCorner
-                  position="bottom-left"
-                  className="absolute bottom-1 left-1 w-9 h-9 opacity-75"
-                />
-                <VineCorner
-                  position="bottom-right"
-                  className="absolute bottom-1 right-1 w-9 h-9 opacity-75"
-                />
+              </div>
+            ) : (
+              <div
+                className="relative z-10 flex-1 flex flex-col justify-center gap-4 py-2"
+                aria-live="polite"
+              >
+                {/* Primary Result Slip Frame */}
+                <div className="relative bg-[#FCF8EE] hand-drawn-card p-5 sm:p-6 min-h-[265px] flex flex-col justify-between">
+                  {/* Tiny inner vine corners on result slip */}
+                  <VineCorner
+                    position="top-left"
+                    className="absolute top-1 left-1 w-9 h-9 opacity-75"
+                  />
+                  <VineCorner
+                    position="top-right"
+                    className="absolute top-1 right-1 w-9 h-9 opacity-75"
+                  />
+                  <VineCorner
+                    position="bottom-left"
+                    className="absolute bottom-1 left-1 w-9 h-9 opacity-75"
+                  />
+                  <VineCorner
+                    position="bottom-right"
+                    className="absolute bottom-1 right-1 w-9 h-9 opacity-75"
+                  />
 
-                {/* Gingham Ribbon Header Inside Slip */}
-                <div
-                  className={`mx-auto px-4 py-1 border border-[#473226] rounded-md ${currentTab.accentStrip}`}
-                >
-                  <span className="font-display text-base text-[#473226]">
-                    {currentTab.slipHeading}
-                  </span>
-                </div>
-
-                {/* Result Content Area */}
-                {isBusyBeforeUnfold ? (
-                  <div className="my-auto py-6 px-3 text-center transition-opacity duration-150">
-                    <div
-                      className={`w-14 h-14 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] flex items-center justify-center`}
-                    >
-                      <TabMotifIcon kind={activeTab} className="w-7 h-7" />
-                    </div>
-                    <p className="font-display text-xl text-[#473226] text-balance">
-                      {getPhaseTitle()}
-                    </p>
-                    <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
-                      Preparing a fresh {currentTab.slipHeading.toLowerCase()} for your journal.
-                    </p>
-                  </div>
-                ) : currentResult ? (
+                  {/* Gingham Ribbon Header Inside Slip */}
                   <div
-                    key={`${currentResult.id}-${drawNumber}`}
-                    className="my-auto py-5 px-2 sm:px-3 text-center animate-note-unfold"
+                    className={`mx-auto px-4 py-1 border border-[#473226] rounded-md ${currentTab.accentStrip}`}
                   >
-                    <div className="relative w-14 h-14 mx-auto mb-3">
-                      {/* Soft twinkling sparkles beside result emblem */}
-                      <svg
-                        viewBox="0 0 18 18"
-                        fill="none"
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -top-1.5 -left-5 w-4 h-4 animate-sparkle-twinkle"
-                      >
-                        <path
-                          d="M9 1 L10.7 7.3 L17 9 L10.7 10.7 L9 17 L7.3 10.7 L1 9 L7.3 7.3 Z"
-                          fill="#F3C7D0"
-                          stroke="#473226"
-                          strokeWidth="1.2"
-                        />
-                      </svg>
-                      <svg
-                        viewBox="0 0 16 16"
-                        fill="none"
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -bottom-1 -right-5 w-3.5 h-3.5 animate-sparkle-twinkle"
-                        style={{ animationDelay: '0.9s' }}
-                      >
-                        <path
-                          d="M8 1 L9.5 6.5 L15 8 L9.5 9.5 L8 15 L6.5 9.5 L1 8 L6.5 6.5 Z"
-                          fill="#C6D7B7"
-                          stroke="#473226"
-                          strokeWidth="1.2"
-                        />
-                      </svg>
+                    <span className="font-display text-base text-[#473226]">
+                      {currentTab.slipHeading}
+                    </span>
+                  </div>
 
+                  {/* Result Content Area */}
+                  {isBusyBeforeUnfold ? (
+                    <div className="my-auto py-6 px-3 text-center transition-opacity duration-150">
                       <div
-                        className={`w-14 h-14 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] shadow-[2px_2px_0px_rgba(71,50,38,0.14)] flex items-center justify-center`}
+                        className={`w-14 h-14 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] flex items-center justify-center`}
                       >
-                        <CapsuleIcon name={currentResult.icon} className="w-7 h-7 text-[#473226]" />
+                        <TabMotifIcon kind={activeTab} className="w-7 h-7" />
+                      </div>
+                      <p className="font-display text-xl text-[#473226] text-balance">
+                        {getPhaseTitle()}
+                      </p>
+                      <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
+                        Preparing a fresh {currentTab.slipHeading.toLowerCase()} for your journal.
+                      </p>
+                    </div>
+                  ) : currentResult ? (
+                    <div
+                      key={`${currentResult.id}-${drawNumber}`}
+                      className="my-auto py-4 px-2 sm:px-3 text-center animate-note-unfold"
+                    >
+                      <div className="relative w-14 h-14 mx-auto mb-3">
+                        {/* Soft twinkling sparkles beside result emblem */}
+                        <svg
+                          viewBox="0 0 18 18"
+                          fill="none"
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -top-1.5 -left-5 w-4 h-4 animate-sparkle-twinkle"
+                        >
+                          <path
+                            d="M9 1 L10.7 7.3 L17 9 L10.7 10.7 L9 17 L7.3 10.7 L1 9 L7.3 7.3 Z"
+                            fill="#F3C7D0"
+                            stroke="#473226"
+                            strokeWidth="1.2"
+                          />
+                        </svg>
+                        <svg
+                          viewBox="0 0 16 16"
+                          fill="none"
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -bottom-1 -right-5 w-3.5 h-3.5 animate-sparkle-twinkle"
+                          style={{ animationDelay: '0.9s' }}
+                        >
+                          <path
+                            d="M8 1 L9.5 6.5 L15 8 L9.5 9.5 L8 15 L6.5 9.5 L1 8 L6.5 6.5 Z"
+                            fill="#C6D7B7"
+                            stroke="#473226"
+                            strokeWidth="1.2"
+                          />
+                        </svg>
+
+                        <div
+                          className={`w-14 h-14 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] shadow-[2px_2px_0px_rgba(71,50,38,0.14)] flex items-center justify-center`}
+                        >
+                          <CapsuleIcon name={currentResult.icon} className="w-7 h-7 text-[#473226]" />
+                        </div>
+                      </div>
+
+                      <h3 className="font-display text-xl sm:text-2xl text-[#473226] text-balance">
+                        {currentResult.title}
+                      </h3>
+                      <p className="mt-2 text-lg sm:text-[19px] text-[#473226] max-w-[34ch] mx-auto leading-snug">
+                        {currentResult.text}
+                      </p>
+
+                      {/* Save to journal button */}
+                      <div className="mt-4 flex justify-center">
+                        <button
+                          type="button"
+                          onClick={onSaveToJournal}
+                          disabled={isCurrentSaved}
+                          className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-lg border-2 border-[#473226] font-display text-sm sm:text-base whitespace-nowrap shrink-0 transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
+                            isCurrentSaved
+                              ? 'bg-[#E4ECD9] text-[#5C4030] cursor-default opacity-90'
+                              : 'bg-[#9AB388] hover:bg-[#89A576] text-[#473226] shadow-[2px_2px_0px_#473226] active:translate-y-0.5 active:shadow-none cursor-pointer'
+                          }`}
+                        >
+                          {isCurrentSaved ? (
+                            <>
+                              <Check className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              <span>Saved to journal</span>
+                            </>
+                          ) : (
+                            <>
+                              <BookmarkPlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+                              <span>Save to journal</span>
+                            </>
+                          )}
+                        </button>
                       </div>
                     </div>
-
-                    <h3 className="font-display text-xl sm:text-2xl text-[#473226] text-balance">
-                      {currentResult.title}
-                    </h3>
-                    <p className="mt-2 text-lg sm:text-[19px] text-[#473226] max-w-[34ch] mx-auto leading-snug">
-                      {currentResult.text}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="my-auto py-6 px-3 text-center">
-                    <div
-                      className={`w-12 h-12 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] flex items-center justify-center`}
-                    >
-                      <TabMotifIcon kind={activeTab} className="w-6 h-6" />
+                  ) : (
+                    <div className="my-auto py-6 px-3 text-center">
+                      <div
+                        className={`w-12 h-12 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] flex items-center justify-center`}
+                      >
+                        <TabMotifIcon kind={activeTab} className="w-6 h-6" />
+                      </div>
+                      <p className="font-display text-xl text-[#473226] text-balance">
+                        Awaiting a Capsule
+                      </p>
+                      <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
+                        {currentTab.slipPrompt}
+                      </p>
                     </div>
-                    <p className="font-display text-xl text-[#473226] text-balance">
-                      Awaiting a Capsule
-                    </p>
-                    <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
-                      {currentTab.slipPrompt}
-                    </p>
+                  )}
+
+                  {/* Bottom Dotted Tear Line */}
+                  <div className="pt-2 border-t border-dashed border-[#473226]/35 flex items-center justify-between text-xs text-[#705545]">
+                    <span>wisefrog.pond</span>
+                    <span className="tabular-nums">
+                      {currentResult
+                        ? `No. ${String(drawNumber).padStart(2, '0')}`
+                        : 'No. —'}
+                    </span>
                   </div>
-                )}
+                </div>
 
-                {/* Bottom Dotted Tear Line */}
-                <div className="pt-2 border-t border-dashed border-[#473226]/35 flex items-center justify-between text-xs text-[#705545]">
-                  <span>wisefrog.pond</span>
-                  <span className="tabular-nums">
-                    {currentResult
-                      ? `No. ${String(drawNumber).padStart(2, '0')}`
-                      : 'No. —'}
-                  </span>
+                {/* Ruled Margin Notes / Keepsake Slot */}
+                <div className="relative bg-[#F3E9D2]/70 border border-[#473226]/60 rounded-lg px-4 py-3 journal-lines min-h-[82px] flex flex-col justify-between">
+                  <div className="flex items-center justify-between text-sm text-[#5C4030]">
+                    <span className="font-display">Pond Margin Notes</span>
+                    <span className="text-xs text-[#705545]">
+                      {currentResult ? currentTab.label : 'Ready'}
+                    </span>
+                  </div>
+                  <p className="text-sm text-[#5C4030] italic">
+                    {currentResult ? currentResult.note : currentTab.footerPrompt}
+                  </p>
                 </div>
               </div>
-
-              {/* Ruled Margin Notes / Keepsake Slot */}
-              <div className="relative bg-[#F3E9D2]/70 border border-[#473226]/60 rounded-lg px-4 py-3 journal-lines min-h-[88px] flex flex-col justify-between">
-                <div className="flex items-center justify-between text-sm text-[#5C4030]">
-                  <span className="font-display">Pond Margin Notes</span>
-                  <span className="text-xs text-[#705545]">
-                    {currentResult ? currentTab.label : 'Ready'}
-                  </span>
-                </div>
-                <p className="text-sm text-[#5C4030] italic">
-                  {currentResult ? currentResult.note : currentTab.footerPrompt}
-                </p>
-              </div>
-            </div>
+            )}
 
             {/* Page Number */}
             <footer className="relative z-10 pt-3 text-center text-xs text-[#705545]">

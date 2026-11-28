@@ -1,17 +1,19 @@
 import React from 'react';
 import type { JournalCategory } from '../data/frogCapsules';
 
+export type JournalTab = JournalCategory | 'collection';
 export type DispensePhase = 'idle' | 'wiggling' | 'dropping' | 'opening' | 'unfolding';
 
 interface VendingMachineIllustrationProps {
-  activeCategory: JournalCategory;
+  activeTab: JournalTab;
   dispensePhase: DispensePhase;
   hasDispensedOnce: boolean;
+  savedCount: number;
   onDispense: () => void;
 }
 
 const CATEGORY_COPY: Record<
-  JournalCategory,
+  JournalTab,
   {
     speech: string;
     machineTag: string;
@@ -37,22 +39,36 @@ const CATEGORY_COPY: Record<
     awningBg: '#F3C7D0',
     capsuleTopBg: '#F3C7D0',
   },
+  collection: {
+    speech: 'What a lovely sticker album! Pick a capsule tab above to draw more.',
+    machineTag: 'Sticker Album',
+    awningBg: '#EBDDC0',
+    capsuleTopBg: '#C7B6D1',
+  },
 };
 
 export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProps> = ({
-  activeCategory,
+  activeTab,
   dispensePhase,
   hasDispensedOnce,
+  savedCount,
   onDispense,
 }) => {
-  const copy = CATEGORY_COPY[activeCategory];
+  const copy = CATEGORY_COPY[activeTab];
+  const isCollectionTab = activeTab === 'collection';
   const isDispensing = dispensePhase !== 'idle';
+  const isButtonDisabled = isDispensing || isCollectionTab;
 
   const getSpeechText = () => {
     if (dispensePhase === 'wiggling') return 'Ooh, look! The capsules are wiggling inside!';
     if (dispensePhase === 'dropping') return 'Plop! Down into the tray it goes...';
     if (dispensePhase === 'opening') return 'Pop! Let us see what is tucked inside!';
     if (dispensePhase === 'unfolding') return 'Here comes your paper note on the right page!';
+    if (isCollectionTab) {
+      return savedCount === 0
+        ? 'Your sticker book is ready! Pick Fortunes, Quests, or Compliments to begin.'
+        : `Hoo-hoo! You have ${savedCount} cozy ${savedCount === 1 ? 'sticker' : 'stickers'} saved in your album!`;
+    }
     return copy.speech;
   };
 
@@ -224,16 +240,18 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
                 <button
                   type="button"
                   onClick={onDispense}
-                  disabled={isDispensing}
+                  disabled={isButtonDisabled}
                   aria-busy={isDispensing}
                   aria-label={
                     isDispensing
                       ? 'Dispensing capsule, please wait'
-                      : 'Press the big berry-red button'
+                      : isCollectionTab
+                        ? 'Select Fortunes, Side Quests, or Compliments to dispense'
+                        : 'Press the big berry-red button'
                   }
                   className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#B84759] border-[2.5px] border-[#473226] transition-all duration-100 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
-                    isDispensing
-                      ? 'translate-y-1 shadow-[0_1px_0_#473226] opacity-75 cursor-not-allowed'
+                    isButtonDisabled
+                      ? 'translate-y-1 shadow-[0_1px_0_#473226] opacity-70 cursor-not-allowed'
                       : 'hover:bg-[#A63A4C] shadow-[0_4px_0_#473226] active:translate-y-1 active:shadow-[0_1px_0_#473226] cursor-pointer'
                   }`}
                 >
@@ -243,7 +261,7 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
                   </span>
                 </button>
                 <span className="text-[11px] leading-none text-[#473226]">
-                  {isDispensing ? 'Working...' : 'Press'}
+                  {isDispensing ? 'Working...' : isCollectionTab ? 'Pick Tab' : 'Press'}
                 </span>
               </div>
             </div>
@@ -589,7 +607,9 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
 
       {/* Quiet caption below the illustration */}
       <p className="mt-2 text-sm text-[#705545] text-center">
-        Insert a pond pebble &middot; Press the berry button to dispense
+        {isCollectionTab
+          ? 'Viewing saved stickers \u00b7 Pick a capsule tab to draw more'
+          : 'Insert a pond pebble \u00b7 Press the berry button to dispense'}
       </p>
     </div>
   );

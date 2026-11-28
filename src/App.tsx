@@ -5,9 +5,14 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { RetroBrowserWindow } from './components/RetroBrowserWindow';
-import { JournalSpread, type JournalCategory } from './components/JournalSpread';
+import { JournalSpread, type JournalCategory, type JournalTab } from './components/JournalSpread';
 import type { DispensePhase } from './components/VendingMachineIllustration';
 import { pickRandomCapsule, type CapsuleItem } from './data/frogCapsules';
+import {
+  loadSavedStickers,
+  persistSavedStickers,
+  type SavedSticker,
+} from './utils/journalStorage';
 import {
   playCapsuleDrop,
   playCapsuleOpenChime,
@@ -17,7 +22,7 @@ import {
 } from './utils/pondAudio';
 
 export default function App() {
-  const [history, setHistory] = useState<JournalCategory[]>(['fortunes']);
+  const [history, setHistory] = useState<JournalTab[]>(['fortunes']);
   const [historyIndex, setHistoryIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -28,6 +33,12 @@ export default function App() {
   const [drawCountByCategory, setDrawCountByCategory] = useState<
     Partial<Record<JournalCategory, number>>
   >({});
+
+  const [initialStorage] = useState(() => loadSavedStickers());
+  const [savedStickers, setSavedStickers] = useState<SavedSticker[]>(initialStorage.items);
+  const [storageAvailable, setStorageAvailable] = useState<boolean>(
+    initialStorage.storageAvailable,
+  );
 
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return false;
@@ -70,7 +81,18 @@ export default function App() {
     timerIdsRef.current.push(id);
   };
 
-  const handleSelectTab = (tab: JournalCategory) => {
+  const updateSavedStickers = (updater: (prev: SavedSticker[]) => SavedSticker[]) => {
+    setSavedStickers((prev) => {
+      const next = updater(prev);
+      const ok = persistSavedStickers(next);
+      if (!ok) {
+        setStorageAvailable(false);
+      }
+      return next;
+    });
+  };
+
+  const handleSelectTab = (tab: JournalTab) => {
     if (tab === activeTab) return;
     playSoftClick(isMuted);
     clearPendingTimers();
@@ -101,8 +123,6 @@ export default function App() {
     clearPendingTimers();
     setHistory(['fortunes']);
     setHistoryIndex(0);
-    setResultsByCategory({});
-    setDrawCountByCategory({});
   };
 
   const handleToggleMute = () => {
@@ -116,9 +136,9 @@ export default function App() {
   };
 
   const handleDispense = () => {
-    if (dispensePhase !== 'idle') return;
+    if (dispensePhase !== 'idle' || activeTab === 'collection') return;
 
-    const targetCategory = activeTab;
+    const targetCategory: JournalCategory = activeTab;
     const previousItemId = resultsByCategory[targetCategory]?.id ?? null;
 
     clearPendingTimers();
@@ -180,6 +200,47 @@ export default function App() {
     }, 1640);
   };
 
+  const currentResult =
+    activeTab === 'collection' ? null : (resultsByCategory[activeTab] ?? null);
+  const currentDrawNumber =
+    activeTab === 'collection' ? 0 : (drawCountByCategory[activeTab] ?? 0);
+
+  const isCurrentSaved = currentResult
+    ? savedStickers.some((item) => item.id === currentResult.id)
+    : false;
+
+  const handleSaveToJournal = () => {
+    if (activeTab === 'collection' || !currentResult) return;
+    if (savedStickers.some((item) => item.id === currentResult.id)) return;
+
+    playCapsuleOpenChime(isMuted);
+    const category: JournalCategory = activeTab;
+    const newSticker: SavedSticker = {
+      ...currentResult,
+      category,
+      savedAt: Date.now(),
+      completed: false,
+    };
+    updateSavedStickers((prev) => {
+      if (prev.some((item) => item.id === newSticker.id)) return prev;
+      return [newSticker, ...prev];
+    });
+  };
+
+  const handleDeleteSticker = (id: string) => {
+    playSoftClick(isMuted);
+    updateSavedStickers((prev) => prev.filter((item) => item.id !== id));
+  };
+
+  const handleToggleQuestComplete = (id: string) => {
+    playSoftClick(isMuted);
+    updateSavedStickers((prev) =>
+      prev.map((item) =>
+        item.id === id ? { ...item, completed: !item.completed } : item,
+      ),
+    );
+  };
+
   return (
     <div className="min-h-screen pond-tabletop py-6 sm:py-10 px-3 sm:px-6 flex items-center justify-center">
       <RetroBrowserWindow
@@ -194,10 +255,16 @@ export default function App() {
         <JournalSpread
           activeTab={activeTab}
           onSelectTab={handleSelectTab}
-          currentResult={resultsByCategory[activeTab] ?? null}
-          drawNumber={drawCountByCategory[activeTab] ?? 0}
+          currentResult={currentResult}
+          drawNumber={currentDrawNumber}
           dispensePhase={dispensePhase}
           onDispense={handleDispense}
+          savedStickers={savedStickers}
+          storageAvailable={storageAvailable}
+          isCurrentSaved={isCurrentSaved}
+          onSaveToJournal={handleSaveToJournal}
+          onDeleteSticker={handleDeleteSticker}
+          onToggleQuestComplete={handleToggleQuestComplete}
         />
       </RetroBrowserWindow>
     </div>

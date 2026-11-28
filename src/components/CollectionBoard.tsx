@@ -99,10 +99,10 @@ export const CollectionBoard: React.FC<CollectionBoardProps> = ({
                 type="button"
                 onClick={() => setFilter(opt.id)}
                 aria-pressed={isActive}
-                className={`px-3 py-1 min-h-[32px] rounded-md border border-[#473226] text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#473226] ${
+                className={`px-3 py-1.5 min-h-[40px] rounded-md border border-[#473226] text-xs sm:text-sm whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#473226] ${
                   isActive
                     ? 'bg-[#C7B6D1] text-[#473226] font-semibold'
-                    : 'bg-[#FCF8EE] text-[#5C4030] hover:bg-[#EFE9F4]'
+                    : 'bg-[#FCF8EE] text-[#473226] hover:bg-[#EFE9F4]'
                 }`}
               >
                 {opt.label}
@@ -144,7 +144,7 @@ export const CollectionBoard: React.FC<CollectionBoardProps> = ({
 
                 {/* Top Metadata + Delete Button */}
                 <div className="flex items-start justify-between gap-2">
-                  <span className="text-xs text-[#705545] tracking-wide">
+                  <span className="text-xs text-[#5C4030] tracking-wide">
                     {meta.label}
                   </span>
                   <button
@@ -152,9 +152,9 @@ export const CollectionBoard: React.FC<CollectionBoardProps> = ({
                     onClick={() => onDeleteSticker(sticker.id)}
                     aria-label={`Delete ${sticker.title} sticker`}
                     title="Delete sticker"
-                    className="w-7 h-7 -mt-1 -mr-1 rounded-full bg-[#F6EEDC] hover:bg-[#F3C7D0] border border-[#473226]/70 flex items-center justify-center text-[#5C4030] hover:text-[#8F3140] transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#473226]"
+                    className="w-9 h-9 -mt-1.5 -mr-1.5 rounded-full bg-[#F6EEDC] hover:bg-[#F3C7D0] border border-[#473226]/80 flex items-center justify-center text-[#473226] hover:text-[#8F3140] transition-colors cursor-pointer shrink-0 focus-visible:outline-2 focus-visible:outline-[#473226]"
                   >
-                    <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    <Trash2 className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
 
@@ -178,16 +178,16 @@ export const CollectionBoard: React.FC<CollectionBoardProps> = ({
                 {/* Side Quest Checkbox & Ink Stamp */}
                 {sticker.category === 'quests' && (
                   <div className="pt-2 border-t border-dashed border-[#473226]/30 flex items-center justify-between gap-2">
-                    <label className="inline-flex items-center gap-2 text-sm text-[#473226] cursor-pointer select-none min-h-[28px]">
-                      <span className="relative flex items-center justify-center w-4.5 h-4.5">
+                    <label className="inline-flex items-center gap-2 text-sm text-[#473226] cursor-pointer select-none min-h-[40px] pr-1">
+                      <span className="relative flex items-center justify-center w-5 h-5">
                         <input
                           type="checkbox"
                           checked={sticker.completed}
                           onChange={() => onToggleQuestComplete(sticker.id)}
-                          className="peer appearance-none w-4.5 h-4.5 rounded-[4px] border-[1.8px] border-[#473226] bg-[#F6EEDC] checked:bg-[#9AB388] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#473226]"
+                          className="peer appearance-none w-5 h-5 rounded-[4px] border-[1.8px] border-[#473226] bg-[#F6EEDC] checked:bg-[#9AB388] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#473226]"
                         />
                         <Check
-                          className="pointer-events-none absolute w-3 h-3 text-[#473226] opacity-0 peer-checked:opacity-100"
+                          className="pointer-events-none absolute w-3.5 h-3.5 text-[#473226] opacity-0 peer-checked:opacity-100"
                           strokeWidth={3}
                           aria-hidden="true"
                         />
@@ -198,7 +198,7 @@ export const CollectionBoard: React.FC<CollectionBoardProps> = ({
                     {sticker.completed && (
                       <div
                         aria-label="Quest complete stamp"
-                        className="px-2 py-0.5 border-2 border-[#B84759] rounded-md bg-[#FAE2E7]/80 text-[#B84759] font-display text-[11px] leading-tight tracking-wider uppercase -rotate-6 select-none shrink-0 shadow-[1px_1px_0_rgba(184,71,89,0.2)]"
+                        className="px-2 py-0.5 border-2 border-[#9E3748] rounded-md bg-[#FCF8EE] text-[#9E3748] font-display text-[11px] leading-tight tracking-wider uppercase -rotate-6 select-none shrink-0 shadow-[1px_1px_0_rgba(158,55,72,0.2)]"
                       >
                         &#9733; Stamped
                       </div>

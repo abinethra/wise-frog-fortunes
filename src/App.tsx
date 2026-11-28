@@ -27,6 +27,7 @@ export default function App() {
   const [isMuted, setIsMuted] = useState(false);
 
   const [dispensePhase, setDispensePhase] = useState<DispensePhase>('idle');
+  const [lastRevealSeq, setLastRevealSeq] = useState(0);
   const [resultsByCategory, setResultsByCategory] = useState<
     Partial<Record<JournalCategory, CapsuleItem>>
   >({});
@@ -156,8 +157,10 @@ export default function App() {
           ...prev,
           [targetCategory]: (prev[targetCategory] ?? 0) + 1,
         }));
+        setLastRevealSeq((seq) => seq + 1);
         playCapsuleOpenChime(isMuted);
         setDispensePhase('idle');
+        timerIdsRef.current = [];
       }, 150);
       return;
     }
@@ -189,6 +192,7 @@ export default function App() {
         ...prev,
         [targetCategory]: (prev[targetCategory] ?? 0) + 1,
       }));
+      setLastRevealSeq((seq) => seq + 1);
       setDispensePhase('unfolding');
       playPaperUnfold(isMuted);
     }, 1260);
@@ -242,7 +246,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen pond-tabletop py-6 sm:py-10 px-3 sm:px-6 flex items-center justify-center">
+    <div className="min-h-screen pond-tabletop py-3 sm:py-10 px-2 sm:px-6 flex items-center justify-center">
       <RetroBrowserWindow
         canGoBack={historyIndex > 0}
         canGoForward={historyIndex < history.length - 1}
@@ -258,6 +262,8 @@ export default function App() {
           currentResult={currentResult}
           drawNumber={currentDrawNumber}
           dispensePhase={dispensePhase}
+          lastRevealSeq={lastRevealSeq}
+          prefersReducedMotion={prefersReducedMotion}
           onDispense={handleDispense}
           savedStickers={savedStickers}
           storageAvailable={storageAvailable}

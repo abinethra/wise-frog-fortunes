@@ -31,6 +31,7 @@
     background-color: #D7CCE0;
     margin: 0;
     padding: 0;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -82,8 +83,8 @@
 
 /* Berry red polka-dot bottom trim */
 .polka-berry {
-  background-color: #B84759;
-  background-image: radial-gradient(rgba(250, 226, 231, 0.48) 2px, transparent 2.2px);
+  background-color: #9E3748;
+  background-image: radial-gradient(rgba(250, 226, 231, 0.36) 2px, transparent 2.2px);
   background-size: 15px 15px;
 }
 

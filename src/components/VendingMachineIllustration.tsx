@@ -84,21 +84,21 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
   return (
     <div className="w-full flex flex-col items-center">
       {/* Side-by-side scene: Storybook Vending Machine (left) + Wise Frog & Speech Bubble (right) */}
-      <div className="w-full max-w-[430px] mx-auto flex items-end justify-center gap-2 sm:gap-3 pt-2 pb-1">
+      <div className="w-full max-w-[430px] mx-auto flex items-end justify-center gap-1.5 sm:gap-3 pt-2 pb-1">
         {/* ================= STORYBOOK VENDING MACHINE ================= */}
-        <div className="relative w-[57%] min-w-[190px] max-w-[245px] shrink-0 select-none">
+        <div className="relative w-[56%] max-w-[245px] min-w-0 shrink select-none">
           {/* Scalloped Storybook Roof & Crest */}
           <div
-            className="relative z-10 mx-2 px-3 py-1.5 border-[2.5px] border-[#473226] rounded-t-2xl text-center shadow-[0_2px_0_rgba(71,50,38,0.12)]"
+            className="relative z-10 mx-1.5 sm:mx-2 px-2 sm:px-3 py-1 sm:py-1.5 border-[2.5px] border-[#473226] rounded-t-2xl text-center shadow-[0_2px_0_rgba(71,50,38,0.12)]"
             style={{ backgroundColor: copy.awningBg }}
           >
-            <span className="font-display text-sm sm:text-base text-[#473226] tracking-wide whitespace-nowrap">
+            <span className="font-display text-xs sm:text-base text-[#473226] tracking-wide whitespace-nowrap">
               {copy.machineTag}
             </span>
           </div>
 
           {/* Main Machine Cabinet */}
-          <div className="relative bg-[#F3C7D0] border-[2.5px] border-[#473226] rounded-2xl p-2.5 sm:p-3 shadow-[4px_5px_0px_rgba(71,50,38,0.18)]">
+          <div className="relative bg-[#F3C7D0] border-[2.5px] border-[#473226] rounded-2xl p-2 sm:p-3 shadow-[4px_5px_0px_rgba(71,50,38,0.18)]">
             {/* Tiny Botanical Vine Accent on Top-Left of Machine */}
             <svg
               viewBox="0 0 36 36"
@@ -225,14 +225,14 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
             </div>
 
             {/* Control Panel: Coin Slot + Big Berry-Red Button */}
-            <div className="mt-2.5 bg-[#F6EEDC] border-2 border-[#473226] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+            <div className="mt-2 sm:mt-2.5 bg-[#F6EEDC] border-2 border-[#473226] rounded-xl px-2 sm:px-3 py-2 sm:py-2.5 flex items-center justify-between gap-1.5 sm:gap-2">
               {/* Coin Slot */}
               <div className="flex flex-col items-center gap-1" aria-label="Coin slot">
-                <div className="w-10 h-12 bg-[#EBDDC0] border-2 border-[#473226] rounded-lg flex flex-col items-center justify-center gap-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
-                  <span className="w-1.5 h-5 rounded-full bg-[#473226]" />
+                <div className="w-8 h-10 sm:w-10 sm:h-12 bg-[#EBDDC0] border-2 border-[#473226] rounded-lg flex flex-col items-center justify-center gap-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                  <span className="w-1.5 h-4 sm:h-5 rounded-full bg-[#473226]" />
                   <span className="w-2 h-2 rounded-full bg-[#9AB388] border border-[#473226]" />
                 </div>
-                <span className="text-[11px] leading-none text-[#705545]">Coin</span>
+                <span className="text-[11px] leading-none text-[#5C4030]">Coin</span>
               </div>
 
               {/* Big Berry-Red Dispense Button */}
@@ -247,20 +247,20 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
                       ? 'Dispensing capsule, please wait'
                       : isCollectionTab
                         ? 'Select Fortunes, Side Quests, or Compliments to dispense'
-                        : 'Press the big berry-red button'
+                        : 'Dispense from the big berry-red button'
                   }
-                  className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#B84759] border-[2.5px] border-[#473226] transition-all duration-100 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
+                  className={`relative w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-[#B84759] border-[2.5px] border-[#473226] transition-all duration-100 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
                     isButtonDisabled
                       ? 'translate-y-1 shadow-[0_1px_0_#473226] opacity-70 cursor-not-allowed'
                       : 'hover:bg-[#A63A4C] shadow-[0_4px_0_#473226] active:translate-y-1 active:shadow-[0_1px_0_#473226] cursor-pointer'
                   }`}
                 >
                   {/* Inner button ring & specular shine */}
-                  <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#FAE2E7]/45 flex items-start justify-start p-1.5">
-                    <span className="w-3 h-1.5 rounded-full bg-[#FAE2E7]/75 -rotate-25" />
+                  <span className="w-8 h-8 sm:w-11 sm:h-11 rounded-full border border-[#FAE2E7]/45 flex items-start justify-start p-1 sm:p-1.5">
+                    <span className="w-2.5 sm:w-3 h-1 sm:h-1.5 rounded-full bg-[#FAE2E7]/75 -rotate-25" />
                   </span>
                 </button>
-                <span className="text-[11px] leading-none text-[#473226]">
+                <span className="text-[11px] leading-none text-[#473226] whitespace-nowrap">
                   {isDispensing ? 'Working...' : isCollectionTab ? 'Pick Tab' : 'Press'}
                 </span>
               </div>
@@ -284,8 +284,8 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
               </svg>
 
               {/* Recessed tray shelf with animated dropping & opening capsule */}
-              <div className="relative px-3 pb-2 pt-0.5 flex items-center justify-between min-h-[34px]">
-                <span className="text-[11px] text-[#EBDDC0]/85 tracking-wide">
+              <div className="relative px-2.5 sm:px-3 pb-2 pt-0.5 flex items-center justify-between min-h-[34px]">
+                <span className="text-[11px] text-[#F6EEDC] tracking-wide">
                   Output Tray
                 </span>
 
@@ -359,7 +359,7 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
         </div>
 
         {/* ================= WISE FROG BESIDE MACHINE + SPEECH BUBBLE ================= */}
-        <div className="relative w-[43%] min-w-[132px] max-w-[175px] flex flex-col items-center shrink-0">
+        <div className="relative w-[42%] max-w-[175px] min-w-0 flex flex-col items-center shrink">
           {/* Ambient Twinkling Sparkles around the Wise Frog */}
           <svg
             viewBox="0 0 20 20"

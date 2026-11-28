@@ -5,295 +5,477 @@ interface VendingMachineIllustrationProps {
   activeCategory: JournalCategory;
 }
 
-const CATEGORY_ACCENTS: Record<
+const CATEGORY_COPY: Record<
   JournalCategory,
   {
-    bannerBg: string;
-    bannerText: string;
-    subLabel: string;
-    knobColor: string;
+    speech: string;
+    pressedSpeech: string;
+    machineTag: string;
+    awningBg: string;
   }
 > = {
   fortunes: {
-    bannerBg: '#C7B6D1',
-    bannerText: '#473226',
-    subLabel: 'Mystic Pond Capsules',
-    knobColor: '#9782A4',
+    speech: 'Drop in a pebble and press the berry button for a pond fortune!',
+    pressedSpeech: 'Ribbit! The capsules are swirling softly inside...',
+    machineTag: 'Pond Fortunes',
+    awningBg: '#9AB388',
   },
   quests: {
-    bannerBg: '#9AB388',
-    bannerText: '#473226',
-    subLabel: 'Errands & Woodland Tasks',
-    knobColor: '#6E885D',
+    speech: 'Ready for a gentle errand? Press the berry button for a quest!',
+    pressedSpeech: 'Ooh, a tiny woodland quest is rattling down!',
+    machineTag: 'Side Quests',
+    awningBg: '#C7B6D1',
   },
   compliments: {
-    bannerBg: '#F3C7D0',
-    bannerText: '#473226',
-    subLabel: 'Sweet Encouragements',
-    knobColor: '#B84759',
+    speech: 'Need a warm pick-me-up? Press the berry button, dear friend!',
+    pressedSpeech: 'Hoo-hoo! A sweet keepsake note is almost ready!',
+    machineTag: 'Kind Words',
+    awningBg: '#F3C7D0',
   },
 };
 
 export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProps> = ({
   activeCategory,
 }) => {
-  const theme = CATEGORY_ACCENTS[activeCategory];
-  const [crankAngle, setCrankAngle] = useState(0);
+  const copy = CATEGORY_COPY[activeCategory];
+  const [buttonPressed, setButtonPressed] = useState(false);
+  const [pressCount, setPressCount] = useState(0);
 
-  const handleTurnCrank = () => {
-    setCrankAngle((prev) => prev + 90);
+  const handlePressBerryButton = () => {
+    setButtonPressed(true);
+    setPressCount((c) => c + 1);
+    window.setTimeout(() => {
+      setButtonPressed(false);
+    }, 220);
   };
 
   return (
-    <div className="flex flex-col items-center w-full">
-      {/* Hand-drawn SVG vending machine with Wise Frog perched on top */}
-      <div className="relative w-full max-w-[330px] mx-auto select-none">
-        <svg
-          viewBox="0 0 320 390"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-          role="img"
-          aria-label="Illustration of The Wise Frog's Fortune Machine"
-          className="w-full h-auto drop-shadow-[3px_4px_0px_rgba(71,50,38,0.16)]"
-        >
-          {/* Decorative trailing vines behind machine */}
-          <path
-            d="M44 220 C24 212, 20 188, 36 176"
-            stroke="#473226"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <path
-            d="M36 176 C28 168, 32 155, 42 158"
-            stroke="#473226"
-            strokeWidth="1.5"
-            strokeLinecap="round"
-          />
-          <ellipse cx="27" cy="196" rx="7" ry="4" transform="rotate(-25 27 196)" fill="#9AB388" stroke="#473226" strokeWidth="1.4" />
-          <path
-            d="M276 232 C296 224, 300 198, 284 185"
-            stroke="#473226"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-          />
-          <ellipse cx="292" cy="206" rx="7" ry="4" transform="rotate(24 292 206)" fill="#C6D7B7" stroke="#473226" strokeWidth="1.4" />
-
-          {/* Machine Feet */}
-          <path
-            d="M78 352 L72 370 C71 374, 76 376, 86 376 L102 376 C106 376, 108 372, 106 367 L102 352 Z"
-            fill="#7D5B47"
-            stroke="#473226"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M242 352 L248 370 C249 374, 244 376, 234 376 L218 376 C214 376, 212 372, 214 367 L218 352 Z"
-            fill="#7D5B47"
-            stroke="#473226"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-
-          {/* Lower Cabinet Body */}
-          <path
-            d="M62 214 L258 214 C264 214, 267 219, 266 226 L256 346 C255 352, 250 356, 243 356 L77 356 C70 356, 65 352, 64 346 L54 226 C53 219, 56 214, 62 214 Z"
-            fill="#F3C7D0"
-            stroke="#473226"
-            strokeWidth="2.6"
-            strokeLinejoin="round"
-          />
-
-          {/* Subtle Gingham Accent Band across mid cabinet */}
-          <rect
-            x="64"
-            y="224"
-            width="192"
-            height="34"
-            rx="6"
-            fill={theme.bannerBg}
-            stroke="#473226"
-            strokeWidth="2"
-          />
-          <line x1="74" y1="230" x2="246" y2="230" stroke="#473226" strokeWidth="1" strokeDasharray="3 4" opacity="0.45" />
-          <line x1="74" y1="252" x2="246" y2="252" stroke="#473226" strokeWidth="1" strokeDasharray="3 4" opacity="0.45" />
-          <text
-            x="160"
-            y="246"
-            textAnchor="middle"
-            fill={theme.bannerText}
-            style={{ fontFamily: '"IM Fell English", Georgia, serif', fontSize: '15px' }}
+    <div className="w-full flex flex-col items-center">
+      {/* Side-by-side scene: Storybook Vending Machine (left) + Wise Frog & Speech Bubble (right) */}
+      <div className="w-full max-w-[430px] mx-auto flex items-end justify-center gap-2 sm:gap-3 pt-2 pb-1">
+        {/* ================= STORYBOOK VENDING MACHINE ================= */}
+        <div className="relative w-[57%] min-w-[190px] max-w-[245px] shrink-0 select-none">
+          {/* Scalloped Storybook Roof & Crest */}
+          <div
+            className="relative z-10 mx-2 px-3 py-1.5 border-[2.5px] border-[#473226] rounded-t-2xl text-center shadow-[0_2px_0_rgba(71,50,38,0.12)]"
+            style={{ backgroundColor: copy.awningBg }}
           >
-            {theme.subLabel}
-          </text>
+            <span className="font-display text-sm sm:text-base text-[#473226] tracking-wide whitespace-nowrap">
+              {copy.machineTag}
+            </span>
+          </div>
 
-          {/* Upper Glass Dome Housing */}
-          <path
-            d="M66 214 L66 132 C66 84, 108 58, 160 58 C212 58, 254 84, 254 132 L254 214 Z"
-            fill="#F6EEDC"
-            stroke="#473226"
-            strokeWidth="2.6"
-            strokeLinejoin="round"
-          />
+          {/* Main Machine Cabinet */}
+          <div className="relative bg-[#F3C7D0] border-[2.5px] border-[#473226] rounded-2xl p-2.5 sm:p-3 shadow-[4px_5px_0px_rgba(71,50,38,0.18)]">
+            {/* Tiny Botanical Vine Accent on Top-Left of Machine */}
+            <svg
+              viewBox="0 0 36 36"
+              fill="none"
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-3 -left-3 w-8 h-8 z-20"
+            >
+              <path
+                d="M6 28 C5 15, 13 7, 27 7"
+                stroke="#473226"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+              />
+              <ellipse
+                cx="12"
+                cy="14"
+                rx="5"
+                ry="2.8"
+                transform="rotate(-35 12 14)"
+                fill="#9AB388"
+                stroke="#473226"
+                strokeWidth="1.4"
+              />
+              <circle cx="22" cy="8" r="3" fill="#F6EEDC" stroke="#473226" strokeWidth="1.3" />
+              <circle cx="22" cy="8" r="1.2" fill="#B84759" />
+            </svg>
 
-          {/* Inner Glass Window Tint & Specular Highlight */}
-          <path
-            d="M78 206 L78 134 C78 93, 114 70, 160 70 C206 70, 242 93, 242 134 L242 206 Z"
-            fill="#EFE9F4"
-            stroke="#473226"
-            strokeWidth="2"
-          />
-          <path
-            d="M92 126 C95 100, 114 84, 140 80"
-            stroke="#FFFFFF"
-            strokeWidth="4"
-            strokeLinecap="round"
-            opacity="0.75"
-          />
-          <circle cx="89" cy="138" r="2.2" fill="#FFFFFF" opacity="0.8" />
+            {/* Glass Display Window with Colorful Capsules */}
+            <div className="relative bg-[#EFE9F4] border-2 border-[#473226] rounded-xl overflow-hidden shadow-[inset_0_2px_0_rgba(71,50,38,0.1)]">
+              <svg
+                viewBox="0 0 180 132"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="Glass window filled with colorful capsules"
+                className="w-full h-auto block"
+              >
+                {/* Soft interior shelf shadow */}
+                <rect x="0" y="114" width="180" height="18" fill="#DFD3E8" />
+                <line x1="0" y1="114" x2="180" y2="114" stroke="#473226" strokeWidth="1.4" opacity="0.25" />
 
-          {/* Assorted Gachapon Capsules inside the dome */}
-          {/* Back row capsules */}
-          <g>
-            <circle cx="115" cy="186" r="18" fill="#C6D7B7" stroke="#473226" strokeWidth="2" />
-            <path d="M97 186 A18 18 0 0 0 133 186 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                {/* Capsule pile (gentle wobble on button press) */}
+                <g
+                  style={{
+                    transform: buttonPressed ? 'translateY(-3px) rotate(-1deg)' : 'translateY(0) rotate(0)',
+                    transformOrigin: '90px 95px',
+                    transition: 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+                  }}
+                >
+                  {/* Back Row Capsules */}
+                  <g>
+                    <circle cx="32" cy="103" r="18" fill="#9AB388" stroke="#473226" strokeWidth="2" />
+                    <path d="M14 103 A18 18 0 0 0 50 103 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="26" cy="94" r="2.2" fill="#FFFFFF" opacity="0.8" />
+                  </g>
+                  <g>
+                    <circle cx="71" cy="105" r="18" fill="#C7B6D1" stroke="#473226" strokeWidth="2" />
+                    <path d="M53 105 A18 18 0 0 0 89 105 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="65" cy="96" r="2.2" fill="#FFFFFF" opacity="0.8" />
+                  </g>
+                  <g>
+                    <circle cx="110" cy="104" r="18" fill="#B84759" stroke="#473226" strokeWidth="2" />
+                    <path d="M92 104 A18 18 0 0 0 128 104 Z" fill="#FAE2E7" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="104" cy="95" r="2.2" fill="#FFFFFF" opacity="0.75" />
+                  </g>
+                  <g>
+                    <circle cx="148" cy="103" r="18" fill="#F3C7D0" stroke="#473226" strokeWidth="2" />
+                    <path d="M130 103 A18 18 0 0 0 166 103 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="142" cy="94" r="2.2" fill="#FFFFFF" opacity="0.8" />
+                  </g>
 
-            <circle cx="160" cy="184" r="19" fill="#C7B6D1" stroke="#473226" strokeWidth="2" />
-            <path d="M141 184 A19 19 0 0 0 179 184 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                  {/* Middle Row Capsules */}
+                  <g>
+                    <circle cx="51" cy="75" r="17" fill="#F3C7D0" stroke="#473226" strokeWidth="2" />
+                    <path d="M34 75 A17 17 0 0 0 68 75 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="46" cy="67" r="2" fill="#FFFFFF" opacity="0.85" />
+                  </g>
+                  <g>
+                    <circle cx="91" cy="76" r="17" fill="#C6D7B7" stroke="#473226" strokeWidth="2" />
+                    <path d="M74 76 A17 17 0 0 0 108 76 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="86" cy="68" r="2" fill="#FFFFFF" opacity="0.85" />
+                  </g>
+                  <g>
+                    <circle cx="131" cy="75" r="17" fill="#C7B6D1" stroke="#473226" strokeWidth="2" />
+                    <path d="M114 75 A17 17 0 0 0 148 75 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="126" cy="67" r="2" fill="#FFFFFF" opacity="0.85" />
+                  </g>
 
-            <circle cx="206" cy="187" r="18" fill="#F3C7D0" stroke="#473226" strokeWidth="2" />
-            <path d="M188 187 A18 18 0 0 0 224 187 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
-          </g>
-          {/* Mid row capsules */}
-          <g>
-            <circle cx="136" cy="158" r="17" fill="#B84759" stroke="#473226" strokeWidth="2" />
-            <path d="M119 158 A17 17 0 0 0 153 158 Z" fill="#FAE2E7" stroke="#473226" strokeWidth="1.8" />
+                  {/* Top Row Capsules */}
+                  <g>
+                    <circle cx="71" cy="48" r="16" fill="#B84759" stroke="#473226" strokeWidth="2" />
+                    <path d="M55 48 A16 16 0 0 0 87 48 Z" fill="#FAE2E7" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="66" cy="40" r="2" fill="#FFFFFF" opacity="0.8" />
+                  </g>
+                  <g>
+                    <circle cx="111" cy="49" r="16" fill="#9AB388" stroke="#473226" strokeWidth="2" />
+                    <path d="M95 49 A16 16 0 0 0 127 49 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
+                    <circle cx="106" cy="41" r="2" fill="#FFFFFF" opacity="0.8" />
+                  </g>
+                </g>
 
-            <circle cx="185" cy="159" r="17" fill="#9AB388" stroke="#473226" strokeWidth="2" />
-            <path d="M168 159 A17 17 0 0 0 202 159 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
-          </g>
-          {/* Top capsule */}
-          <g>
-            <circle cx="160" cy="133" r="16" fill="#F3C7D0" stroke="#473226" strokeWidth="2" />
-            <path d="M144 133 A16 16 0 0 0 176 133 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.8" />
-            <circle cx="155" cy="126" r="2.2" fill="#FFFFFF" opacity="0.8" />
-          </g>
+                {/* Glass reflection streaks */}
+                <path
+                  d="M16 32 L38 10 M16 50 L54 12"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  opacity="0.7"
+                />
+                <path
+                  d="M158 24 L166 16"
+                  stroke="#FFFFFF"
+                  strokeWidth="3"
+                  strokeLinecap="round"
+                  opacity="0.6"
+                />
+              </svg>
+            </div>
 
-          {/* Sage Roof Crown & Scalloped Awning Trim above Glass Dome */}
-          <path
-            d="M58 106 C64 70, 108 46, 160 46 C212 46, 256 70, 262 106 Z"
-            fill="#9AB388"
-            stroke="#473226"
-            strokeWidth="2.5"
-            strokeLinejoin="round"
-          />
-          {/* Scalloped border */}
-          <path
-            d="M58 106 Q71 116 84 106 Q97 116 110 106 Q123 116 136 106 Q149 116 160 106 Q173 116 186 106 Q199 116 212 106 Q225 116 238 106 Q251 116 262 106"
-            fill="#9AB388"
-            stroke="#473226"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
+            {/* Control Panel: Coin Slot + Big Berry-Red Button */}
+            <div className="mt-2.5 bg-[#F6EEDC] border-2 border-[#473226] rounded-xl px-3 py-2.5 flex items-center justify-between gap-2">
+              {/* Coin Slot */}
+              <div className="flex flex-col items-center gap-1" aria-label="Coin slot">
+                <div className="w-10 h-12 bg-[#EBDDC0] border-2 border-[#473226] rounded-lg flex flex-col items-center justify-center gap-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.6)]">
+                  <span className="w-1.5 h-5 rounded-full bg-[#473226]" />
+                  <span className="w-2 h-2 rounded-full bg-[#9AB388] border border-[#473226]" />
+                </div>
+                <span className="text-[11px] leading-none text-[#705545]">Coin</span>
+              </div>
 
-          {/* Original Wise Frog Character perched atop the machine */}
-          <g transform="translate(160, 42)">
-            {/* Back feet tucked onto dome crown */}
-            <ellipse cx="-24" cy="12" rx="11" ry="5" fill="#6E885D" stroke="#473226" strokeWidth="2.2" />
-            <ellipse cx="24" cy="12" rx="11" ry="5" fill="#6E885D" stroke="#473226" strokeWidth="2.2" />
+              {/* Big Berry-Red Dispense Button */}
+              <div className="flex-1 flex flex-col items-center gap-1">
+                <button
+                  type="button"
+                  onClick={handlePressBerryButton}
+                  aria-label="Press the big berry-red button"
+                  className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#B84759] hover:bg-[#A63A4C] border-[2.5px] border-[#473226] shadow-[0_4px_0_#473226] active:translate-y-1 active:shadow-[0_1px_0_#473226] transition-all duration-100 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226]"
+                >
+                  {/* Inner button ring & specular shine */}
+                  <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#FAE2E7]/45 flex items-start justify-start p-1.5">
+                    <span className="w-3 h-1.5 rounded-full bg-[#FAE2E7]/75 -rotate-25" />
+                  </span>
+                </button>
+                <span className="text-[11px] leading-none text-[#473226]">Press</span>
+              </div>
+            </div>
 
-            {/* Plump frog body */}
+            {/* Bottom Output Tray */}
+            <div className="mt-2.5 bg-[#5C4030] border-2 border-[#473226] rounded-xl overflow-hidden">
+              {/* Scalloped lilac tray flap */}
+              <svg
+                viewBox="0 0 180 22"
+                fill="none"
+                aria-hidden="true"
+                className="w-full h-auto block"
+              >
+                <path
+                  d="M0 0 H180 V13 Q165 21 150 13 Q135 21 120 13 Q105 21 90 13 Q75 21 60 13 Q45 21 30 13 Q15 21 0 13 Z"
+                  fill="#C7B6D1"
+                  stroke="#473226"
+                  strokeWidth="2"
+                />
+              </svg>
+              {/* Recessed tray shelf with waiting capsule */}
+              <div className="px-3 pb-2 pt-0.5 flex items-center justify-between">
+                <span className="text-[11px] text-[#EBDDC0]/85 tracking-wide">
+                  Output Tray
+                </span>
+                <svg
+                  viewBox="0 0 32 24"
+                  fill="none"
+                  aria-hidden="true"
+                  className="w-7 h-5"
+                >
+                  <circle cx="16" cy="12" r="9.5" fill="#F3C7D0" stroke="#473226" strokeWidth="1.8" />
+                  <path d="M6.5 12 A9.5 9.5 0 0 0 25.5 12 Z" fill="#F6EEDC" stroke="#473226" strokeWidth="1.6" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Machine Wooden Feet */}
+          <div className="flex justify-between px-5 -mt-[2px]">
+            <div className="w-7 h-3 bg-[#7D5B47] border-2 border-[#473226] rounded-b-lg" />
+            <div className="w-7 h-3 bg-[#7D5B47] border-2 border-[#473226] rounded-b-lg" />
+          </div>
+        </div>
+
+        {/* ================= WISE FROG BESIDE MACHINE + SPEECH BUBBLE ================= */}
+        <div className="relative w-[43%] min-w-[132px] max-w-[175px] flex flex-col items-center shrink-0">
+          {/* Speech Bubble above the Frog */}
+          <div className="relative z-20 mb-2.5 w-full bg-[#FCF8EE] border-2 border-[#473226] rounded-2xl px-2.5 py-2 shadow-[2px_3px_0px_rgba(71,50,38,0.15)]">
+            <p className="text-xs sm:text-[13px] leading-snug text-[#473226] text-center">
+              {pressCount > 0 && buttonPressed ? copy.pressedSpeech : copy.speech}
+            </p>
+            {/* Hand-drawn speech bubble tail pointing down-center toward frog */}
+            <svg
+              viewBox="0 0 22 14"
+              fill="none"
+              aria-hidden="true"
+              className="absolute -bottom-[12px] left-1/2 -translate-x-1/2 w-5 h-3.5"
+            >
+              <path
+                d="M2 0 L11 12 L20 0"
+                fill="#FCF8EE"
+                stroke="#473226"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <line x1="3" y1="0" x2="19" y2="0" stroke="#FCF8EE" strokeWidth="3" />
+            </svg>
+          </div>
+
+          {/* Original Cute Wise Frog SVG with Tiny Round Glasses & Lilac Wizard Cape */}
+          <svg
+            viewBox="0 0 165 185"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            role="img"
+            aria-label="Cute wise frog wearing tiny round glasses and a lilac wizard cape"
+            className="w-full h-auto max-w-[160px] select-none drop-shadow-[2px_3px_0px_rgba(71,50,38,0.14)]"
+          >
+            {/* Soft Mossy Pond Mound underneath Frog */}
+            <ellipse
+              cx="84"
+              cy="168"
+              rx="60"
+              ry="11"
+              fill="#C6D7B7"
+              stroke="#473226"
+              strokeWidth="2"
+            />
+            {/* Tiny clover / grass blades */}
+            <path d="M36 166 C33 158, 30 156, 27 158" stroke="#473226" strokeWidth="1.5" strokeLinecap="round" />
+            <path d="M132 165 C135 158, 138 156, 141 159" stroke="#473226" strokeWidth="1.5" strokeLinecap="round" />
+
+            {/* Flowing Lilac Wizard Cape (Back & Side Drape) */}
             <path
-              d="M-28 8 C-32 -12, -18 -24, 0 -24 C18 -24, 32 -12, 28 8 C24 16, -24 16, -28 8 Z"
+              d="M46 86 C32 104, 24 134, 26 157 C46 164, 122 164, 142 156 C144 132, 134 102, 118 86 Z"
+              fill="#C7B6D1"
+              stroke="#473226"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
+            {/* Inner Deeper Lilac Cape Lining Fold */}
+            <path
+              d="M46 86 C42 110, 38 134, 38 158 C48 160, 56 160, 62 158 C58 132, 58 108, 60 88 Z"
+              fill="#9782A4"
+              stroke="#473226"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M118 86 C122 110, 126 134, 126 158 C116 160, 108 160, 102 158 C106 132, 106 108, 104 88 Z"
+              fill="#9782A4"
+              stroke="#473226"
+              strokeWidth="1.8"
+              strokeLinejoin="round"
+            />
+            {/* Embroidered Cream Stars on Lilac Cape */}
+            <path
+              d="M39 136 L41 140 L45 141 L41 142 L39 146 L37 142 L33 141 L37 140 Z"
+              fill="#F6EEDC"
+            />
+            <path
+              d="M127 132 L128.5 135.5 L132 136.5 L128.5 137.5 L127 141 L125.5 137.5 L122 136.5 L125.5 135.5 Z"
+              fill="#F6EEDC"
+            />
+            <circle cx="34" cy="120" r="1.8" fill="#F6EEDC" />
+            <circle cx="131" cy="116" r="1.8" fill="#F6EEDC" />
+
+            {/* Frog Hind Feet tucked on moss */}
+            <path
+              d="M52 158 C44 158, 39 164, 46 167 C53 169, 64 167, 66 161 Z"
+              fill="#6E885D"
+              stroke="#473226"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M114 158 C122 158, 127 164, 120 167 C113 169, 102 167, 100 161 Z"
+              fill="#6E885D"
+              stroke="#473226"
+              strokeWidth="2.2"
+              strokeLinejoin="round"
+            />
+
+            {/* Plump Sage Frog Body */}
+            <path
+              d="M48 112 C42 134, 52 159, 83 159 C114 159, 124 134, 118 112 C113 94, 100 84, 83 84 C66 84, 53 94, 48 112 Z"
               fill="#9AB388"
               stroke="#473226"
               strokeWidth="2.4"
               strokeLinejoin="round"
             />
-            {/* Cream belly patch */}
-            <ellipse cx="0" cy="4" rx="17" ry="10" fill="#F6EEDC" stroke="#473226" strokeWidth="1.6" />
 
-            {/* Frog eye bumps */}
-            <circle cx="-13" cy="-24" r="9.5" fill="#9AB388" stroke="#473226" strokeWidth="2.3" />
-            <circle cx="13" cy="-24" r="9.5" fill="#9AB388" stroke="#473226" strokeWidth="2.3" />
-            {/* Eyes */}
-            <circle cx="-13" cy="-24" r="5" fill="#F6EEDC" stroke="#473226" strokeWidth="1.6" />
-            <circle cx="13" cy="-24" r="5" fill="#F6EEDC" stroke="#473226" strokeWidth="1.6" />
-            <circle cx="-12.5" cy="-24" r="2.2" fill="#473226" />
-            <circle cx="12.5" cy="-24" r="2.2" fill="#473226" />
+            {/* Warm Parchment Cream Belly */}
+            <ellipse
+              cx="83"
+              cy="128"
+              rx="23"
+              ry="22"
+              fill="#F6EEDC"
+              stroke="#473226"
+              strokeWidth="1.8"
+            />
 
-            {/* Tiny Wise Brass Spectacles */}
-            <circle cx="-13" cy="-24" r="7.5" fill="none" stroke="#B84759" strokeWidth="1.6" />
-            <circle cx="13" cy="-24" r="7.5" fill="none" stroke="#B84759" strokeWidth="1.6" />
-            <line x1="-5.5" y1="-24" x2="5.5" y2="-24" stroke="#B84759" strokeWidth="1.6" />
-
-            {/* Rosy cheeks & gentle wise smile */}
-            <ellipse cx="-18" cy="-12" rx="3.8" ry="2.2" fill="#F3C7D0" />
-            <ellipse cx="18" cy="-12" rx="3.8" ry="2.2" fill="#F3C7D0" />
-            <path d="M-8 -11 Q0 -6 8 -11" stroke="#473226" strokeWidth="1.8" strokeLinecap="round" fill="none" />
-
-            {/* Miniature Lily-pad Beret / Wizard Cap */}
+            {/* Lilac Wizard Cape Scalloped Collar around Neck */}
             <path
-              d="M-12 -32 C-10 -41, 8 -41, 13 -31 Z"
+              d="M50 86 Q61 98 72 91 Q83 100 94 91 Q105 98 116 86 C106 78, 60 78, 50 86 Z"
               fill="#C7B6D1"
               stroke="#473226"
-              strokeWidth="2"
+              strokeWidth="2.2"
               strokeLinejoin="round"
             />
-            <ellipse cx="0" cy="-31" rx="16" ry="3.5" fill="#C7B6D1" stroke="#473226" strokeWidth="1.8" />
-            <circle cx="2" cy="-40" r="2.4" fill="#B84759" stroke="#473226" strokeWidth="1.2" />
+            {/* Berry-Red Star Clasp at Throat */}
+            <circle cx="83" cy="92" r="5" fill="#B84759" stroke="#473226" strokeWidth="1.8" />
+            <circle cx="83" cy="92" r="1.6" fill="#FAE2E7" />
 
-            {/* Front little paws resting on belly */}
-            <path d="M-16 0 C-12 6, -7 7, -6 2" stroke="#473226" strokeWidth="2" strokeLinecap="round" />
-            <path d="M16 0 C12 6, 7 7, 6 2" stroke="#473226" strokeWidth="2" strokeLinecap="round" />
-          </g>
+            {/* Frog Head */}
+            <path
+              d="M43 63 C41 44, 58 34, 83 34 C108 34, 125 44, 123 63 C121 80, 105 88, 83 88 C61 88, 45 80, 43 63 Z"
+              fill="#9AB388"
+              stroke="#473226"
+              strokeWidth="2.4"
+              strokeLinejoin="round"
+            />
 
-          {/* Control Panel: Coin Slot + Turn Dial */}
-          {/* Coin Slot Plate */}
-          <rect x="82" y="274" width="44" height="58" rx="7" fill="#F6EEDC" stroke="#473226" strokeWidth="2.2" />
-          <rect x="101" y="284" width="6" height="24" rx="2.5" fill="#473226" />
-          <circle cx="104" cy="319" r="4.5" fill="#B84759" stroke="#473226" strokeWidth="1.5" />
+            {/* Frog Eye Bumps */}
+            <circle cx="63" cy="36" r="14" fill="#9AB388" stroke="#473226" strokeWidth="2.4" />
+            <circle cx="103" cy="36" r="14" fill="#9AB388" stroke="#473226" strokeWidth="2.4" />
 
-          {/* Central Turn Crank / Dial */}
-          <circle cx="160" cy="296" r="24" fill="#F6EEDC" stroke="#473226" strokeWidth="2.4" />
-          <circle cx="160" cy="296" r="18" fill={theme.knobColor} stroke="#473226" strokeWidth="2" />
-          {/* Crank handle bar */}
-          <g
-            style={{
-              transform: `rotate(${crankAngle}deg)`,
-              transformOrigin: '160px 296px',
-              transition: 'transform 200ms cubic-bezier(0.16, 1, 0.3, 1)',
-            }}
-          >
-            <rect x="142" y="291" width="36" height="10" rx="5" fill="#F6EEDC" stroke="#473226" strokeWidth="2" />
-          </g>
+            {/* Gentle Wise Eyes */}
+            <circle cx="63" cy="36" r="7.5" fill="#FCF8EE" stroke="#473226" strokeWidth="1.8" />
+            <circle cx="103" cy="36" r="7.5" fill="#FCF8EE" stroke="#473226" strokeWidth="1.8" />
+            {/* Pupils looking kindly toward the viewer / machine */}
+            <circle cx="61.5" cy="36" r="3.6" fill="#473226" />
+            <circle cx="101.5" cy="36" r="3.6" fill="#473226" />
+            <circle cx="60" cy="34.2" r="1.3" fill="#FFFFFF" />
+            <circle cx="100" cy="34.2" r="1.3" fill="#FFFFFF" />
 
-          {/* Right Delivery Chute */}
-          <rect x="196" y="274" width="46" height="58" rx="8" fill="#5C4030" stroke="#473226" strokeWidth="2.2" />
-          {/* Scalloped little flap over chute */}
-          <path
-            d="M198 276 L240 276 L240 296 Q229 302 219 296 Q209 302 198 296 Z"
-            fill="#C7B6D1"
-            stroke="#473226"
-            strokeWidth="1.8"
-          />
-          {/* Peek of a waiting capsule inside chute */}
-          <circle cx="219" cy="318" r="9" fill="#F3C7D0" stroke="#473226" strokeWidth="1.6" />
-        </svg>
+            {/* Tiny Round Glasses */}
+            <g>
+              <circle
+                cx="63"
+                cy="36"
+                r="10.5"
+                fill="rgba(255,255,255,0.18)"
+                stroke="#473226"
+                strokeWidth="2.1"
+              />
+              <circle
+                cx="103"
+                cy="36"
+                r="10.5"
+                fill="rgba(255,255,255,0.18)"
+                stroke="#473226"
+                strokeWidth="2.1"
+              />
+              {/* Curved nose bridge & side temples */}
+              <path d="M73.5 36 Q83 32 92.5 36" stroke="#473226" strokeWidth="2" strokeLinecap="round" />
+              <line x1="52.5" y1="36" x2="47" y2="39" stroke="#473226" strokeWidth="1.8" strokeLinecap="round" />
+              <line x1="113.5" y1="36" x2="119" y2="39" stroke="#473226" strokeWidth="1.8" strokeLinecap="round" />
+              {/* Tiny lens shine */}
+              <path d="M57 31 L60 28.5" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+              <path d="M97 31 L100 28.5" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.85" />
+            </g>
+
+            {/* Rosy Pink Cheeks & Cozy Wise Smile */}
+            <ellipse cx="55" cy="60" rx="6" ry="3.5" fill="#F3C7D0" />
+            <ellipse cx="111" cy="60" rx="6" ry="3.5" fill="#F3C7D0" />
+            <path
+              d="M70 61 Q83 70 96 61"
+              stroke="#473226"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              fill="none"
+            />
+            {/* Tiny nostril dots */}
+            <circle cx="78" cy="52" r="1.3" fill="#473226" />
+            <circle cx="88" cy="52" r="1.3" fill="#473226" />
+
+            {/* Left Paw gesturing politely toward the Vending Machine */}
+            <path
+              d="M55 104 C40 102, 26 98, 22 93 C19 90, 23 86, 27 89 C25 85, 30 83, 33 88 C34 84, 39 85, 38 91 C44 94, 52 96, 58 96"
+              fill="#9AB388"
+              stroke="#473226"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+
+            {/* Right Paw resting softly over tummy */}
+            <path
+              d="M111 106 C115 117, 108 128, 98 126 C92 125, 93 118, 99 118 C103 118, 105 113, 103 107"
+              fill="#9AB388"
+              stroke="#473226"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </div>
       </div>
 
-      {/* Layout slot for future machine controls */}
-      <div className="mt-2 w-full max-w-[300px] flex flex-col items-center gap-2">
-        <button
-          type="button"
-          onClick={handleTurnCrank}
-          className="w-full py-2.5 px-5 bg-[#B84759] hover:bg-[#9E3748] active:translate-y-0.5 text-[#F6EEDC] font-display text-lg tracking-wide hand-drawn-card transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] cursor-pointer whitespace-nowrap"
-        >
-          Turn the Crank
-        </button>
-        <p className="text-sm text-[#705545] text-center">
-          Insert a pond pebble &middot; Turn for a fresh capsule
-        </p>
-      </div>
+      {/* Quiet caption below the illustration */}
+      <p className="mt-2 text-sm text-[#705545] text-center">
+        Insert a pond pebble &middot; Press the berry button to dispense
+      </p>
     </div>
   );
 };

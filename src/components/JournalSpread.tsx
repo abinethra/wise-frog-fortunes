@@ -122,7 +122,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
           />
 
           {/* ================= LEFT PAGE: VENDING MACHINE ================= */}
-          <div className="relative paper-texture p-6 sm:p-8 lg:pr-10 flex flex-col justify-between min-h-[540px] border-b-2 lg:border-b-0 lg:border-r-2 border-[#473226]/75">
+          <div className="relative paper-texture p-4 sm:p-7 lg:pr-8 flex flex-col justify-between min-h-[540px] border-b-2 lg:border-b-0 lg:border-r-2 border-[#473226]/75">
             {/* Spine shadow on inner right edge (desktop) */}
             <div
               aria-hidden="true"

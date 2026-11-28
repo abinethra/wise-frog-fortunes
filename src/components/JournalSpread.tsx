@@ -180,7 +180,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
   return (
     <section
       aria-label="Wise Frog Open Journal"
-      className="relative w-full max-w-[1160px] mx-auto pt-4 sm:pt-8 pb-2 px-0.5 sm:px-3"
+      className="relative w-full max-w-[1220px] mx-auto pt-3 sm:pt-7 pb-2 px-0.5 sm:px-2"
     >
       {/* 4 Bookmark Tabs: 2x2 easy-tap grid on 360px phones, single row on sm+ */}
       <div
@@ -228,7 +228,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
       </div>
 
       {/* Outer Leather Journal Cover */}
-      <div className="relative z-10 bg-[#7D5B47] p-2 sm:p-4 rounded-2xl border-[2.5px] border-[#473226] shadow-[0_8px_0_rgba(71,50,38,0.22)]">
+      <div className="relative z-10 bg-[#7D5B47] p-2 sm:p-3.5 rounded-2xl border-[2.5px] border-[#473226] shadow-[0_8px_0_rgba(71,50,38,0.22)]">
         {/* Decorative stitched cover trim */}
         <div
           aria-hidden="true"
@@ -248,7 +248,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
           />
 
           {/* ================= LEFT PAGE: VENDING MACHINE ================= */}
-          <div className="relative paper-texture p-3.5 sm:p-6 lg:p-6 lg:pr-7 flex flex-col justify-between min-h-[430px] lg:min-h-[560px] border-b-2 lg:border-b-0 lg:border-r-2 border-[#473226]/75">
+          <div className="relative paper-texture p-3 sm:p-5 lg:py-4 lg:pl-5 lg:pr-6 flex flex-col justify-between min-h-[420px] lg:min-h-[550px] border-b-2 lg:border-b-0 lg:border-r-2 border-[#473226]/75">
             {/* Spine shadow on inner right edge (desktop) */}
             <div
               aria-hidden="true"
@@ -266,18 +266,18 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             />
 
             {/* Left Page Header */}
-            <header className="relative z-10 text-center pt-1 pb-2">
+            <header className="relative z-10 text-center pt-0.5 pb-1">
               <p className="text-xs tracking-widest uppercase text-[#5C4030]">
                 Chapter I &middot; The Contraption
               </p>
               <h1 className="font-display text-xl sm:text-3xl text-[#473226] mt-0.5 text-balance">
                 The Wise Frog&rsquo;s Machine
               </h1>
-              <VineDivider className="mt-1.5" />
+              <VineDivider className="mt-1" />
             </header>
 
             {/* Left Page Body: Vending Machine + Wise Frog Illustration */}
-            <div className="relative z-10 flex-1 flex items-center justify-center py-1 sm:py-2">
+            <div className="relative z-10 flex-1 flex items-center justify-center py-0">
               <VendingMachineIllustration
                 activeTab={activeTab}
                 dispensePhase={dispensePhase}
@@ -289,7 +289,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             </div>
 
             {/* Page Number */}
-            <footer className="relative z-10 pt-2 sm:pt-3 text-center text-xs text-[#5C4030]">
+            <footer className="relative z-10 pt-1 text-center text-xs text-[#5C4030]">
               <span>Page 01</span>
             </footer>
           </div>

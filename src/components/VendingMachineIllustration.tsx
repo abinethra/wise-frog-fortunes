@@ -139,10 +139,10 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
 
   return (
     <div className="w-full flex flex-col items-center">
-      {/* Side-by-side on sm+/desktop (~1.35x bigger), stacked cleanly on narrow phones */}
-      <div className="w-full sm:max-w-[500px] mx-auto flex flex-col sm:flex-row items-center sm:items-end justify-center gap-3 sm:gap-0 pt-1 sm:pt-2 pb-2 sm:pb-4">
+      {/* Side-by-side on sm+/desktop (~15% bigger & tighter margins), stacked cleanly on narrow phones */}
+      <div className="w-full sm:w-[calc(100%+28px)] sm:-mx-3.5 sm:max-w-[576px] mx-auto flex flex-col sm:flex-row items-center sm:items-end justify-center gap-1 sm:gap-0 pt-0 sm:-mt-2 pb-1 sm:pb-0">
         {/* ================= VENDING MACHINE PNG + LAYERED BUTTON + CODED CAPSULES & TRAY ================= */}
-        <div className="relative w-[84%] max-w-[275px] sm:max-w-none sm:w-[65.5%] min-w-0 aspect-square shrink-0 select-none">
+        <div className="relative w-[96%] max-w-[320px] sm:max-w-none sm:w-[65.5%] min-w-0 aspect-square shrink-0 select-none">
           {/* Base Machine PNG (untouched proportions & transparency) */}
           <img
             src={MACHINE_IMG_SRC}
@@ -403,9 +403,9 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
         </div>
 
         {/* ================= WISE FROG PNG + SPEECH BUBBLE ================= */}
-        <div className="relative w-[82%] max-w-[250px] sm:max-w-none sm:w-[48.5%] sm:-ml-[14%] min-w-0 flex flex-col items-center shrink-0">
+        <div className="relative w-[92%] max-w-[295px] sm:max-w-none sm:w-[48.5%] sm:-ml-[14%] min-w-0 flex flex-col items-center shrink-0">
           {/* Speech Bubble above the Frog */}
-          <div className="relative z-20 mb-1 sm:mb-0.5 w-full max-w-[260px] sm:max-w-none bg-[#FCF8EE] border-2 border-[#473226] rounded-2xl px-2.5 sm:px-3 py-2 shadow-[2px_3px_0px_rgba(71,50,38,0.15)]">
+          <div className="relative z-20 mb-1 sm:mb-0.5 w-full max-w-[270px] sm:max-w-none bg-[#FCF8EE] border-2 border-[#473226] rounded-2xl px-2.5 sm:px-3 py-2 shadow-[2px_3px_0px_rgba(71,50,38,0.15)]">
             <p className="text-xs sm:text-[13px] leading-snug text-[#473226] text-center">
               {getSpeechText()}
             </p>
@@ -431,7 +431,7 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
           <div
             role="img"
             aria-label="Wise frog wizard holding a glowing staff and wearing a lilac cape"
-            className="relative w-full aspect-square -mb-[10%] sm:-mb-[15%] select-none"
+            className="relative w-full aspect-square -mt-[6%] sm:mt-0 -mb-[14%] sm:-mb-[15%] select-none"
           >
             {/* Ambient Twinkling Sparkles scaled inside frog container */}
             <svg
@@ -492,7 +492,7 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
       </div>
 
       {/* Quiet caption below the illustration */}
-      <p className="mt-2 text-sm text-[#705545] text-center">
+      <p className="mt-0.5 sm:mt-1 text-sm text-[#705545] text-center">
         {isCollectionTab
           ? 'Viewing saved stickers \u00b7 Pick a capsule tab to draw more'
           : isDispensing

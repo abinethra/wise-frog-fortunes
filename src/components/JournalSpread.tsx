@@ -1,8 +1,10 @@
 import React from 'react';
 import { VineCorner, VineDivider, TabMotifIcon } from './OrnamentSvgs';
 import { VendingMachineIllustration } from './VendingMachineIllustration';
+import { CapsuleIcon } from './CapsuleIcon';
+import type { CapsuleItem, JournalCategory } from '../data/frogCapsules';
 
-export type JournalCategory = 'fortunes' | 'quests' | 'compliments';
+export type { JournalCategory };
 
 interface TabConfig {
   id: JournalCategory;
@@ -14,6 +16,7 @@ interface TabConfig {
   tabBg: string;
   tabInactiveBg: string;
   accentStrip: string;
+  emblemBg: string;
 }
 
 const TABS: TabConfig[] = [
@@ -22,44 +25,55 @@ const TABS: TabConfig[] = [
     label: 'Fortunes',
     pageTitle: 'Pond Fortunes',
     slipHeading: 'Fortune Slip',
-    slipPrompt: 'Your dispensed fortune will unfurl on this parchment slip.',
-    footerPrompt: 'Lucky sign & moss-ink stamp area',
+    slipPrompt: 'Press the berry button on the machine to dispense a silly pond fortune.',
+    footerPrompt: 'Lucky omen & moss-ink stamp appears here',
     tabBg: 'bg-[#C7B6D1]',
     tabInactiveBg: 'bg-[#DDD1E5] hover:bg-[#D2C3DC]',
     accentStrip: 'gingham-lilac',
+    emblemBg: 'bg-[#EFE9F4]',
   },
   {
     id: 'quests',
     label: 'Side Quests',
     pageTitle: 'Side Quests',
     slipHeading: 'Quest Scroll',
-    slipPrompt: 'Your cozy daily side quest and reward note will appear here.',
-    footerPrompt: 'Quest checklist & field notes area',
+    slipPrompt: 'Press the berry button for a safe, free mini quest under 10 minutes.',
+    footerPrompt: 'Quest timing & cozy field note appears here',
     tabBg: 'bg-[#9AB388]',
     tabInactiveBg: 'bg-[#C6D7B7] hover:bg-[#B4CAA3]',
     accentStrip: 'gingham-sage',
+    emblemBg: 'bg-[#E4ECD9]',
   },
   {
     id: 'compliments',
     label: 'Compliments',
     pageTitle: 'Kind Words',
     slipHeading: 'Keepsake Note',
-    slipPrompt: 'A warm, gentle compliment from the wise frog will land here.',
-    footerPrompt: 'Pressed petal & keepsake seal area',
+    slipPrompt: 'Press the berry button to receive a gentle compliment from the wise frog.',
+    footerPrompt: 'Pressed petal & keepsake seal appears here',
     tabBg: 'bg-[#F3C7D0]',
     tabInactiveBg: 'bg-[#F8DCE2] hover:bg-[#F5CFD7]',
     accentStrip: 'gingham-pink',
+    emblemBg: 'bg-[#FBECEF]',
   },
 ];
 
 interface JournalSpreadProps {
   activeTab: JournalCategory;
   onSelectTab: (tab: JournalCategory) => void;
+  currentResult: CapsuleItem | null;
+  drawNumber: number;
+  isDispensing: boolean;
+  onDispense: () => void;
 }
 
 export const JournalSpread: React.FC<JournalSpreadProps> = ({
   activeTab,
   onSelectTab,
+  currentResult,
+  drawNumber,
+  isDispensing,
+  onDispense,
 }) => {
   const currentTab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
 
@@ -89,7 +103,6 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             >
               <TabMotifIcon kind={tab.id} className="w-4 h-4 shrink-0" />
               <span>{tab.label}</span>
-              {/* Subtle stitched ribbon notch accent on active tab */}
               {isActive && (
                 <span
                   aria-hidden="true"
@@ -111,7 +124,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
 
         {/* Open Two-Page Parchment Spread */}
         <div className="relative grid grid-cols-1 lg:grid-cols-2 bg-[#F6EEDC] rounded-xl border-2 border-[#473226] overflow-hidden">
-          {/* Page edge stack lines (left & right outer thickness illusion) */}
+          {/* Page edge stack lines */}
           <div
             aria-hidden="true"
             className="hidden lg:block pointer-events-none absolute inset-y-2 left-0 w-1.5 border-r border-[#473226]/25 bg-[#EBDDC0]"
@@ -150,9 +163,13 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
               <VineDivider className="mt-1.5" />
             </header>
 
-            {/* Left Page Body: Vending Machine Illustration */}
+            {/* Left Page Body: Vending Machine + Wise Frog Illustration */}
             <div className="relative z-10 flex-1 flex items-center justify-center py-2">
-              <VendingMachineIllustration activeCategory={activeTab} />
+              <VendingMachineIllustration
+                activeCategory={activeTab}
+                isDispensing={isDispensing}
+                onDispense={onDispense}
+              />
             </div>
 
             {/* Page Number */}
@@ -204,9 +221,12 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             </header>
 
             {/* Right Page Body: Framed Result Display Zone */}
-            <div className="relative z-10 flex-1 flex flex-col justify-center gap-5 py-3">
+            <div
+              className="relative z-10 flex-1 flex flex-col justify-center gap-5 py-3"
+              aria-live="polite"
+            >
               {/* Primary Result Slip Frame */}
-              <div className="relative bg-[#FCF8EE] hand-drawn-card p-5 sm:p-7 min-h-[250px] flex flex-col justify-between">
+              <div className="relative bg-[#FCF8EE] hand-drawn-card p-5 sm:p-7 min-h-[260px] flex flex-col justify-between">
                 {/* Tiny inner vine corners on result slip */}
                 <VineCorner
                   position="top-left"
@@ -234,23 +254,62 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
                   </span>
                 </div>
 
-                {/* Centered Result Placeholder Area */}
-                <div className="my-auto py-6 px-3 text-center">
-                  <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#EFE9F4] border-2 border-[#473226] flex items-center justify-center">
-                    <TabMotifIcon kind={activeTab} className="w-6 h-6" />
+                {/* Result Content Area */}
+                {isDispensing ? (
+                  <div className="my-auto py-6 px-3 text-center transition-opacity duration-150">
+                    <div
+                      className={`w-14 h-14 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] flex items-center justify-center`}
+                    >
+                      <TabMotifIcon kind={activeTab} className="w-7 h-7" />
+                    </div>
+                    <p className="font-display text-xl text-[#473226] text-balance">
+                      Opening Capsule...
+                    </p>
+                    <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
+                      Unfolding a fresh {currentTab.slipHeading.toLowerCase()} from the chute.
+                    </p>
                   </div>
-                  <p className="font-display text-xl text-[#473226] text-balance">
-                    Awaiting a Capsule
-                  </p>
-                  <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
-                    {currentTab.slipPrompt}
-                  </p>
-                </div>
+                ) : currentResult ? (
+                  <div
+                    key={currentResult.id}
+                    className="my-auto py-5 px-2 sm:px-3 text-center"
+                  >
+                    <div
+                      className={`w-14 h-14 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] shadow-[2px_2px_0px_rgba(71,50,38,0.14)] flex items-center justify-center`}
+                    >
+                      <CapsuleIcon name={currentResult.icon} className="w-7 h-7 text-[#473226]" />
+                    </div>
+                    <h3 className="font-display text-xl sm:text-2xl text-[#473226] text-balance">
+                      {currentResult.title}
+                    </h3>
+                    <p className="mt-2 text-lg sm:text-[19px] text-[#473226] max-w-[34ch] mx-auto leading-snug">
+                      {currentResult.text}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="my-auto py-6 px-3 text-center">
+                    <div
+                      className={`w-12 h-12 mx-auto mb-3 rounded-full ${currentTab.emblemBg} border-2 border-[#473226] flex items-center justify-center`}
+                    >
+                      <TabMotifIcon kind={activeTab} className="w-6 h-6" />
+                    </div>
+                    <p className="font-display text-xl text-[#473226] text-balance">
+                      Awaiting a Capsule
+                    </p>
+                    <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
+                      {currentTab.slipPrompt}
+                    </p>
+                  </div>
+                )}
 
                 {/* Bottom Dotted Tear Line */}
                 <div className="pt-2 border-t border-dashed border-[#473226]/35 flex items-center justify-between text-xs text-[#705545]">
                   <span>wisefrog.pond</span>
-                  <span>No. —</span>
+                  <span className="tabular-nums">
+                    {currentResult
+                      ? `No. ${String(drawNumber).padStart(2, '0')}`
+                      : 'No. —'}
+                  </span>
                 </div>
               </div>
 
@@ -258,10 +317,12 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
               <div className="relative bg-[#F3E9D2]/70 border border-[#473226]/60 rounded-lg px-4 py-3 journal-lines min-h-[88px] flex flex-col justify-between">
                 <div className="flex items-center justify-between text-sm text-[#5C4030]">
                   <span className="font-display">Pond Margin Notes</span>
-                  <span className="text-xs text-[#705545]">Empty</span>
+                  <span className="text-xs text-[#705545]">
+                    {currentResult ? currentTab.label : 'Ready'}
+                  </span>
                 </div>
-                <p className="text-sm text-[#705545] italic">
-                  {currentTab.footerPrompt}
+                <p className="text-sm text-[#5C4030] italic">
+                  {currentResult ? currentResult.note : currentTab.footerPrompt}
                 </p>
               </div>
             </div>

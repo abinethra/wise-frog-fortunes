@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
-import type { JournalCategory } from './JournalSpread';
+import React from 'react';
+import type { JournalCategory } from '../data/frogCapsules';
 
 interface VendingMachineIllustrationProps {
   activeCategory: JournalCategory;
+  isDispensing: boolean;
+  onDispense: () => void;
 }
 
 const CATEGORY_COPY: Record<
@@ -36,18 +38,10 @@ const CATEGORY_COPY: Record<
 
 export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProps> = ({
   activeCategory,
+  isDispensing,
+  onDispense,
 }) => {
   const copy = CATEGORY_COPY[activeCategory];
-  const [buttonPressed, setButtonPressed] = useState(false);
-  const [pressCount, setPressCount] = useState(0);
-
-  const handlePressBerryButton = () => {
-    setButtonPressed(true);
-    setPressCount((c) => c + 1);
-    window.setTimeout(() => {
-      setButtonPressed(false);
-    }, 220);
-  };
 
   return (
     <div className="w-full flex flex-col items-center">
@@ -108,10 +102,10 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
                 <rect x="0" y="114" width="180" height="18" fill="#DFD3E8" />
                 <line x1="0" y1="114" x2="180" y2="114" stroke="#473226" strokeWidth="1.4" opacity="0.25" />
 
-                {/* Capsule pile (gentle wobble on button press) */}
+                {/* Capsule pile (gentle wobble while dispensing) */}
                 <g
                   style={{
-                    transform: buttonPressed ? 'translateY(-3px) rotate(-1deg)' : 'translateY(0) rotate(0)',
+                    transform: isDispensing ? 'translateY(-3px) rotate(-1.5deg)' : 'translateY(0) rotate(0)',
                     transformOrigin: '90px 95px',
                     transition: 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
                   }}
@@ -201,16 +195,24 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
               <div className="flex-1 flex flex-col items-center gap-1">
                 <button
                   type="button"
-                  onClick={handlePressBerryButton}
-                  aria-label="Press the big berry-red button"
-                  className="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#B84759] hover:bg-[#A63A4C] border-[2.5px] border-[#473226] shadow-[0_4px_0_#473226] active:translate-y-1 active:shadow-[0_1px_0_#473226] transition-all duration-100 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226]"
+                  onClick={onDispense}
+                  disabled={isDispensing}
+                  aria-busy={isDispensing}
+                  aria-label={isDispensing ? 'Dispensing capsule, please wait' : 'Press the big berry-red button'}
+                  className={`relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#B84759] border-[2.5px] border-[#473226] transition-all duration-100 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
+                    isDispensing
+                      ? 'translate-y-1 shadow-[0_1px_0_#473226] opacity-75 cursor-not-allowed'
+                      : 'hover:bg-[#A63A4C] shadow-[0_4px_0_#473226] active:translate-y-1 active:shadow-[0_1px_0_#473226] cursor-pointer'
+                  }`}
                 >
                   {/* Inner button ring & specular shine */}
                   <span className="w-10 h-10 sm:w-11 sm:h-11 rounded-full border border-[#FAE2E7]/45 flex items-start justify-start p-1.5">
                     <span className="w-3 h-1.5 rounded-full bg-[#FAE2E7]/75 -rotate-25" />
                   </span>
                 </button>
-                <span className="text-[11px] leading-none text-[#473226]">Press</span>
+                <span className="text-[11px] leading-none text-[#473226]">
+                  {isDispensing ? 'Working...' : 'Press'}
+                </span>
               </div>
             </div>
 
@@ -260,7 +262,7 @@ export const VendingMachineIllustration: React.FC<VendingMachineIllustrationProp
           {/* Speech Bubble above the Frog */}
           <div className="relative z-20 mb-2.5 w-full bg-[#FCF8EE] border-2 border-[#473226] rounded-2xl px-2.5 py-2 shadow-[2px_3px_0px_rgba(71,50,38,0.15)]">
             <p className="text-xs sm:text-[13px] leading-snug text-[#473226] text-center">
-              {pressCount > 0 && buttonPressed ? copy.pressedSpeech : copy.speech}
+              {isDispensing ? copy.pressedSpeech : copy.speech}
             </p>
             {/* Hand-drawn speech bubble tail pointing down-center toward frog */}
             <svg

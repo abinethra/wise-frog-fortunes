@@ -180,7 +180,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
   return (
     <section
       aria-label="Wise Frog Open Journal"
-      className="relative w-full max-w-[1040px] mx-auto pt-4 sm:pt-8 pb-2 px-0.5 sm:px-4"
+      className="relative w-full max-w-[1160px] mx-auto pt-4 sm:pt-8 pb-2 px-0.5 sm:px-3"
     >
       {/* 4 Bookmark Tabs: 2x2 easy-tap grid on 360px phones, single row on sm+ */}
       <div
@@ -248,7 +248,7 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
           />
 
           {/* ================= LEFT PAGE: VENDING MACHINE ================= */}
-          <div className="relative paper-texture p-3.5 sm:p-7 lg:pr-8 flex flex-col justify-between min-h-[430px] lg:min-h-[540px] border-b-2 lg:border-b-0 lg:border-r-2 border-[#473226]/75">
+          <div className="relative paper-texture p-3.5 sm:p-6 lg:p-6 lg:pr-7 flex flex-col justify-between min-h-[430px] lg:min-h-[560px] border-b-2 lg:border-b-0 lg:border-r-2 border-[#473226]/75">
             {/* Spine shadow on inner right edge (desktop) */}
             <div
               aria-hidden="true"
@@ -277,12 +277,13 @@ export const JournalSpread: React.FC<JournalSpreadProps> = ({
             </header>
 
             {/* Left Page Body: Vending Machine + Wise Frog Illustration */}
-            <div className="relative z-10 flex-1 flex items-center justify-center py-2">
+            <div className="relative z-10 flex-1 flex items-center justify-center py-1 sm:py-2">
               <VendingMachineIllustration
                 activeTab={activeTab}
                 dispensePhase={dispensePhase}
                 hasDispensedOnce={drawNumber > 0}
                 savedCount={savedStickers.length}
+                prefersReducedMotion={prefersReducedMotion}
                 onDispense={onDispense}
               />
             </div>

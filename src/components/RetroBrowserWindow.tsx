@@ -28,7 +28,7 @@ export const RetroBrowserWindow: React.FC<RetroBrowserWindowProps> = ({
   return (
     <div
       className={`w-full mx-auto transition-all duration-200 ${
-        isExpanded ? 'max-w-[1280px]' : 'max-w-[1120px]'
+        isExpanded ? 'max-w-[1340px]' : 'max-w-[1220px]'
       }`}
     >
       {/* Retro Browser Outer Frame */}
@@ -169,7 +169,7 @@ export const RetroBrowserWindow: React.FC<RetroBrowserWindowProps> = ({
         </div>
 
         {/* Browser Viewport Canvas */}
-        <main className="gingham-lilac px-2 sm:px-6 lg:px-8 py-3 sm:py-6">
+        <main className="gingham-lilac px-2 sm:px-5 lg:px-5 py-3 sm:py-6">
           {children}
         </main>
 

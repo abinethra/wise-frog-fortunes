@@ -1,0 +1,167 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "IM Fell English", Georgia, serif;
+  --font-body: "Patrick Hand", cursive, sans-serif;
+
+  --color-parchment: #F6EEDC;
+  --color-parchment-deep: #EBDDC0;
+  --color-parchment-shadow: #DCC9A3;
+  --color-sage: #9AB388;
+  --color-sage-light: #C6D7B7;
+  --color-sage-dark: #6E885D;
+  --color-lilac: #C7B6D1;
+  --color-lilac-light: #E2D8E9;
+  --color-lilac-dark: #9782A4;
+  --color-pink-soft: #F3C7D0;
+  --color-pink-blush: #FAE2E7;
+  --color-berry: #B84759;
+  --color-berry-dark: #8F3140;
+  --color-ink: #473226;
+  --color-ink-muted: #705545;
+  --color-leather: #7D5B47;
+  --color-leather-dark: #5C4030;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-body);
+    color: var(--color-ink);
+    background-color: #D7CCE0;
+    margin: 0;
+    padding: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+  }
+}
+
+/* Subtle organic parchment paper grain via inline SVG data URI */
+.paper-texture {
+  background-color: #F6EEDC;
+  background-image:
+    radial-gradient(ellipse at 50% 45%, rgba(255, 252, 244, 0.55) 0%, rgba(226, 208, 173, 0.35) 100%),
+    url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperNoise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.38  0 0 0 0 0.27  0 0 0 0 0.18  0 0 0 0.055 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperNoise)'/%3E%3C/svg%3E");
+}
+
+/* Cozy tabletop backdrop behind the retro browser window */
+.pond-tabletop {
+  background-color: #D5C8DF;
+  background-image:
+    radial-gradient(circle at 18% 20%, rgba(198, 215, 183, 0.45) 0%, transparent 45%),
+    radial-gradient(circle at 82% 80%, rgba(243, 199, 208, 0.42) 0%, transparent 48%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.07) 0px,
+      rgba(255, 255, 255, 0.07) 18px,
+      transparent 18px,
+      transparent 36px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.07) 0px,
+      rgba(255, 255, 255, 0.07) 18px,
+      transparent 18px,
+      transparent 36px
+    );
+}
+
+/* Sage green polka-dot title bar */
+.polka-sage {
+  background-color: #9AB388;
+  background-image: radial-gradient(rgba(246, 238, 220, 0.52) 2.2px, transparent 2.4px);
+  background-size: 16px 16px;
+}
+
+/* Berry red polka-dot bottom trim */
+.polka-berry {
+  background-color: #B84759;
+  background-image: radial-gradient(rgba(250, 226, 231, 0.48) 2px, transparent 2.2px);
+  background-size: 15px 15px;
+}
+
+/* Soft gingham patterns for strips & mats */
+.gingham-sage {
+  background-color: #E4ECD9;
+  background-image:
+    linear-gradient(90deg, rgba(154, 179, 136, 0.25) 50%, transparent 50%),
+    linear-gradient(rgba(154, 179, 136, 0.25) 50%, transparent 50%);
+  background-size: 14px 14px;
+}
+
+.gingham-lilac {
+  background-color: #EFE9F4;
+  background-image:
+    linear-gradient(90deg, rgba(199, 182, 209, 0.28) 50%, transparent 50%),
+    linear-gradient(rgba(199, 182, 209, 0.28) 50%, transparent 50%);
+  background-size: 18px 18px;
+}
+
+.gingham-pink {
+  background-color: #FBECEF;
+  background-image:
+    linear-gradient(90deg, rgba(243, 199, 208, 0.4) 50%, transparent 50%),
+    linear-gradient(rgba(243, 199, 208, 0.4) 50%, transparent 50%);
+  background-size: 14px 14px;
+}
+
+/* Subtle ruled journal lines */
+.journal-lines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 27px,
+    rgba(112, 85, 69, 0.14) 27px,
+    rgba(112, 85, 69, 0.14) 28px
+  );
+}
+
+/* Hand-drawn organic outline & tactile offset shadow */
+.hand-drawn-border {
+  border: 2.5px solid #473226;
+  border-radius: 14px 12px 15px 11px / 12px 15px 11px 14px;
+}
+
+.hand-drawn-card {
+  border: 2px solid #473226;
+  border-radius: 12px 10px 13px 11px / 11px 13px 10px 12px;
+  box-shadow: 3px 3px 0px rgba(71, 50, 38, 0.16);
+}
+
+/* Book center spine crease shadow */
+.book-gutter-left {
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    transparent 91%,
+    rgba(71, 50, 38, 0.08) 97%,
+    rgba(71, 50, 38, 0.2) 100%
+  );
+}
+
+.book-gutter-right {
+  background: linear-gradient(
+    to left,
+    transparent 0%,
+    transparent 91%,
+    rgba(71, 50, 38, 0.07) 97%,
+    rgba(71, 50, 38, 0.18) 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "The Wise Frog's Fortune Machine",
+  "description": "A cozy storybook fortune, side quest, and compliment vending journal hosted at wisefrog.pond.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

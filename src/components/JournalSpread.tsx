@@ -1,0 +1,278 @@
+import React from 'react';
+import { VineCorner, VineDivider, TabMotifIcon } from './OrnamentSvgs';
+import { VendingMachineIllustration } from './VendingMachineIllustration';
+
+export type JournalCategory = 'fortunes' | 'quests' | 'compliments';
+
+interface TabConfig {
+  id: JournalCategory;
+  label: string;
+  pageTitle: string;
+  slipHeading: string;
+  slipPrompt: string;
+  footerPrompt: string;
+  tabBg: string;
+  tabInactiveBg: string;
+  accentStrip: string;
+}
+
+const TABS: TabConfig[] = [
+  {
+    id: 'fortunes',
+    label: 'Fortunes',
+    pageTitle: 'Pond Fortunes',
+    slipHeading: 'Fortune Slip',
+    slipPrompt: 'Your dispensed fortune will unfurl on this parchment slip.',
+    footerPrompt: 'Lucky sign & moss-ink stamp area',
+    tabBg: 'bg-[#C7B6D1]',
+    tabInactiveBg: 'bg-[#DDD1E5] hover:bg-[#D2C3DC]',
+    accentStrip: 'gingham-lilac',
+  },
+  {
+    id: 'quests',
+    label: 'Side Quests',
+    pageTitle: 'Side Quests',
+    slipHeading: 'Quest Scroll',
+    slipPrompt: 'Your cozy daily side quest and reward note will appear here.',
+    footerPrompt: 'Quest checklist & field notes area',
+    tabBg: 'bg-[#9AB388]',
+    tabInactiveBg: 'bg-[#C6D7B7] hover:bg-[#B4CAA3]',
+    accentStrip: 'gingham-sage',
+  },
+  {
+    id: 'compliments',
+    label: 'Compliments',
+    pageTitle: 'Kind Words',
+    slipHeading: 'Keepsake Note',
+    slipPrompt: 'A warm, gentle compliment from the wise frog will land here.',
+    footerPrompt: 'Pressed petal & keepsake seal area',
+    tabBg: 'bg-[#F3C7D0]',
+    tabInactiveBg: 'bg-[#F8DCE2] hover:bg-[#F5CFD7]',
+    accentStrip: 'gingham-pink',
+  },
+];
+
+interface JournalSpreadProps {
+  activeTab: JournalCategory;
+  onSelectTab: (tab: JournalCategory) => void;
+}
+
+export const JournalSpread: React.FC<JournalSpreadProps> = ({
+  activeTab,
+  onSelectTab,
+}) => {
+  const currentTab = TABS.find((t) => t.id === activeTab) ?? TABS[0];
+
+  return (
+    <section
+      aria-label="Wise Frog Open Journal"
+      className="relative w-full max-w-[1040px] mx-auto pt-10 pb-2 px-2 sm:px-4"
+    >
+      {/* 3 Bookmark Tabs protruding from the top edge of the open journal */}
+      <nav
+        aria-label="Journal Categories"
+        className="relative z-20 flex items-end gap-2 sm:gap-3 pl-4 sm:pl-10 pr-4 -mb-[2px]"
+      >
+        {TABS.map((tab) => {
+          const isActive = tab.id === activeTab;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => onSelectTab(tab.id)}
+              aria-current={isActive ? 'page' : undefined}
+              className={`group relative flex items-center gap-2 px-4 sm:px-6 min-h-[44px] border-2 border-b-0 border-[#473226] rounded-t-xl font-display text-base sm:text-lg tracking-wide transition-transform duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#473226] ${
+                isActive
+                  ? `${tab.tabBg} text-[#473226] pt-2.5 pb-3 translate-y-0 shadow-[0_-2px_0_rgba(71,50,38,0.08)] z-30`
+                  : `${tab.tabInactiveBg} text-[#5C4030] pt-2 pb-2 translate-y-1 opacity-90 hover:translate-y-0.5 z-10`
+              }`}
+            >
+              <TabMotifIcon kind={tab.id} className="w-4 h-4 shrink-0" />
+              <span>{tab.label}</span>
+              {/* Subtle stitched ribbon notch accent on active tab */}
+              {isActive && (
+                <span
+                  aria-hidden="true"
+                  className="absolute inset-x-2 bottom-0 h-[3px] bg-[#F6EEDC]/70 rounded-full"
+                />
+              )}
+            </button>
+          );
+        })}
+      </nav>
+
+      {/* Outer Leather Journal Cover */}
+      <div className="relative z-10 bg-[#7D5B47] p-2.5 sm:p-4 rounded-2xl border-[2.5px] border-[#473226] shadow-[0_8px_0_rgba(71,50,38,0.22)]">
+        {/* Decorative stitched cover trim */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-[6px] rounded-[12px] border border-dashed border-[#EBDDC0]/45"
+        />
+
+        {/* Open Two-Page Parchment Spread */}
+        <div className="relative grid grid-cols-1 lg:grid-cols-2 bg-[#F6EEDC] rounded-xl border-2 border-[#473226] overflow-hidden">
+          {/* Page edge stack lines (left & right outer thickness illusion) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:block pointer-events-none absolute inset-y-2 left-0 w-1.5 border-r border-[#473226]/25 bg-[#EBDDC0]"
+          />
+          <div
+            aria-hidden="true"
+            className="hidden lg:block pointer-events-none absolute inset-y-2 right-0 w-1.5 border-l border-[#473226]/25 bg-[#EBDDC0]"
+          />
+
+          {/* ================= LEFT PAGE: VENDING MACHINE ================= */}
+          <div className="relative paper-texture p-6 sm:p-8 lg:pr-10 flex flex-col justify-between min-h-[540px] border-b-2 lg:border-b-0 lg:border-r-2 border-[#473226]/75">
+            {/* Spine shadow on inner right edge (desktop) */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-y-0 right-0 w-10 book-gutter-left"
+            />
+
+            {/* Botanical vine corners on outer left edge */}
+            <VineCorner
+              position="top-left"
+              className="absolute top-1.5 left-1.5 w-14 h-14 opacity-90"
+            />
+            <VineCorner
+              position="bottom-left"
+              className="absolute bottom-1.5 left-1.5 w-14 h-14 opacity-90"
+            />
+
+            {/* Left Page Header */}
+            <header className="relative z-10 text-center pt-1 pb-2">
+              <p className="text-xs tracking-widest uppercase text-[#705545]">
+                Chapter I &middot; The Contraption
+              </p>
+              <h1 className="font-display text-2xl sm:text-3xl text-[#473226] mt-0.5 text-balance">
+                The Wise Frog&rsquo;s Machine
+              </h1>
+              <VineDivider className="mt-1.5" />
+            </header>
+
+            {/* Left Page Body: Vending Machine Illustration */}
+            <div className="relative z-10 flex-1 flex items-center justify-center py-2">
+              <VendingMachineIllustration activeCategory={activeTab} />
+            </div>
+
+            {/* Page Number */}
+            <footer className="relative z-10 pt-3 text-center text-xs text-[#705545]">
+              <span>Page 01</span>
+            </footer>
+          </div>
+
+          {/* Center Book Spine Binding Stitch Marks (Desktop) */}
+          <div
+            aria-hidden="true"
+            className="hidden lg:flex flex-col justify-evenly items-center pointer-events-none absolute inset-y-8 left-1/2 -translate-x-1/2 w-5 z-20"
+          >
+            {[0, 1, 2, 3, 4].map((stitch) => (
+              <span
+                key={stitch}
+                className="w-4 h-[3px] rounded-full bg-[#473226]/55 border border-[#F6EEDC]/60"
+              />
+            ))}
+          </div>
+
+          {/* ================= RIGHT PAGE: RESULTS AREA ================= */}
+          <div className="relative paper-texture p-6 sm:p-8 lg:pl-10 flex flex-col justify-between min-h-[540px]">
+            {/* Spine shadow on inner left edge (desktop) */}
+            <div
+              aria-hidden="true"
+              className="hidden lg:block pointer-events-none absolute inset-y-0 left-0 w-10 book-gutter-right"
+            />
+
+            {/* Botanical vine corners on outer right edge */}
+            <VineCorner
+              position="top-right"
+              className="absolute top-1.5 right-1.5 w-14 h-14 opacity-90"
+            />
+            <VineCorner
+              position="bottom-right"
+              className="absolute bottom-1.5 right-1.5 w-14 h-14 opacity-90"
+            />
+
+            {/* Right Page Header */}
+            <header className="relative z-10 text-center pt-1 pb-2">
+              <p className="text-xs tracking-widest uppercase text-[#705545]">
+                Chapter II &middot; {currentTab.label}
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl text-[#473226] mt-0.5 text-balance">
+                {currentTab.pageTitle}
+              </h2>
+              <VineDivider className="mt-1.5" />
+            </header>
+
+            {/* Right Page Body: Framed Result Display Zone */}
+            <div className="relative z-10 flex-1 flex flex-col justify-center gap-5 py-3">
+              {/* Primary Result Slip Frame */}
+              <div className="relative bg-[#FCF8EE] hand-drawn-card p-5 sm:p-7 min-h-[250px] flex flex-col justify-between">
+                {/* Tiny inner vine corners on result slip */}
+                <VineCorner
+                  position="top-left"
+                  className="absolute top-1 left-1 w-9 h-9 opacity-75"
+                />
+                <VineCorner
+                  position="top-right"
+                  className="absolute top-1 right-1 w-9 h-9 opacity-75"
+                />
+                <VineCorner
+                  position="bottom-left"
+                  className="absolute bottom-1 left-1 w-9 h-9 opacity-75"
+                />
+                <VineCorner
+                  position="bottom-right"
+                  className="absolute bottom-1 right-1 w-9 h-9 opacity-75"
+                />
+
+                {/* Gingham Ribbon Header Inside Slip */}
+                <div
+                  className={`mx-auto px-4 py-1 border border-[#473226] rounded-md ${currentTab.accentStrip}`}
+                >
+                  <span className="font-display text-base text-[#473226]">
+                    {currentTab.slipHeading}
+                  </span>
+                </div>
+
+                {/* Centered Result Placeholder Area */}
+                <div className="my-auto py-6 px-3 text-center">
+                  <div className="w-12 h-12 mx-auto mb-3 rounded-full bg-[#EFE9F4] border-2 border-[#473226] flex items-center justify-center">
+                    <TabMotifIcon kind={activeTab} className="w-6 h-6" />
+                  </div>
+                  <p className="font-display text-xl text-[#473226] text-balance">
+                    Awaiting a Capsule
+                  </p>
+                  <p className="mt-1.5 text-base text-[#705545] max-w-[32ch] mx-auto leading-relaxed">
+                    {currentTab.slipPrompt}
+                  </p>
+                </div>
+
+                {/* Bottom Dotted Tear Line */}
+                <div className="pt-2 border-t border-dashed border-[#473226]/35 flex items-center justify-between text-xs text-[#705545]">
+                  <span>wisefrog.pond</span>
+                  <span>No. —</span>
+                </div>
+              </div>
+
+              {/* Ruled Margin Notes / Keepsake Slot */}
+              <div className="relative bg-[#F3E9D2]/70 border border-[#473226]/60 rounded-lg px-4 py-3 journal-lines min-h-[88px] flex flex-col justify-between">
+                <div className="flex items-center justify-between text-sm text-[#5C4030]">
+                  <span className="font-display">Pond Margin Notes</span>
+                  <span className="text-xs text-[#705545]">Empty</span>
+                </div>
+                <p className="text-sm text-[#705545] italic">
+                  {currentTab.footerPrompt}
+                </p>
+              </div>
+            </div>
+
+            {/* Page Number */}
+            <footer className="relative z-10 pt-3 text-center text-xs text-[#705545]">
+              <span>Page 02</span>
+            </footer>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
